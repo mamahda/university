@@ -9,21 +9,15 @@ from unittest.mock import patch, MagicMock
 
 class ChatClient:
     def __init__(self, nickname=None, host='127.0.0.1', port=65432):
-        # provide defaults so tests can instantiate with only a nickname
+        # define host and port
         self.host = host
         self.port = port
 
-        # create socket (will be a mock in tests when socket.socket is patched)
+        # create socket
         self.client_socket = socket.socket()
 
-        # store encoded nickname (allow passing either str or bytes)
-        if nickname is None:
-            # if no nickname provided, try to read from input for interactive use
-            nickname = input("Choose your nickname: ")
-        if isinstance(nickname, bytes):
-            self.nickname = nickname
-        else:
-            self.nickname = str(nickname).encode()
+        # do not forget to encode nickname
+        self.nickname = str(nickname).encode()
 
     def connect(self):
         # connect to server
