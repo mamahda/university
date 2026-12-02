@@ -1,0 +1,25 @@
+.context/
+
+# Typst compiled output
+main.pdf
+LAPORAN KP - *.pdf
+
+# Typst cache
+.typst/
+
+# Python
+__pycache__/
+*.pyc
+*.py.log
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+*.swp
+*.swo
