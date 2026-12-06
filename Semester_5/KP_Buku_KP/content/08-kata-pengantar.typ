@@ -24,14 +24,16 @@
   set par(first-line-indent: 0pt)
   enum(
     [Kedua orang tua penulis.],
-    [Bapak/Ibu #data.pembimbing-departemen.nama selaku dosen pembimbing departemen.],
-    [Bapak/Ibu #data.pembimbing-lapangan.nama selaku pembimbing lapangan selama
-     kerja praktik berlangsung.],
+    [Ibu #data.pembimbing-departemen.nama selaku dosen pembimbing departemen.],
+    [Ibu #data.pembimbing-lapangan.nama selaku pembimbing lapangan selama
+      kerja praktik berlangsung.],
+    [Rekan satu tim kerja praktik ADVISE, Shabrina Amalia Safaana dan Paundra Pujo
+      Darmawan, atas kerja sama selama pengembangan sistem.],
     [Teman-teman penulis yang senantiasa memberikan semangat selama pelaksanaan KP.],
   )
 
-  v(0.8cm)
+  v(0.3cm)
   align(right)[#data.institusi.kota, #data.tanggal-laporan]
-  v(1.6cm)
+  v(1.5cm)
   align(right)[#data.mahasiswa.nama]
 }

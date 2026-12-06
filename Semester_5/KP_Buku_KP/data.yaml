@@ -9,37 +9,37 @@ kode-mk: "EF234603"
 sks: 4
 
 # Judul laporan — tulis HURUF BESAR di awal kata, tanpa titik di akhir
-judul: "[JUDUL LAPORAN KERJA PRAKTIK]"
+judul: "Pengembangan Fitur Scope Scan, Penyimpanan Hasil Pemindaian, dan Pelaporan Kerentanan pada Platform ADVISE DAST"
 
 mahasiswa:
-  nama: "[Nama Mahasiswa]"
-  nrp: "[NRP Mahasiswa]"
+  nama: "Gilbran Mahdavikia Raja"
+  nrp: "5025241134"
   # Dipakai di halaman BIODATA PENULIS
-  tempat-lahir: "[Kota]"
-  tanggal-lahir: "[Tanggal Lahir]"
-  jenis-kelamin: "[Laki-laki/Perempuan]"
-  telepon: "[Nomor Telepon]"
-  email: "[email@example.com]"
-  angkatan: "[Tahun Angkatan]"
-  semester: "[Semester saat Kerja Praktik]"
+  tempat-lahir: "Ponorogo"
+  tanggal-lahir: "7 Juni 2006"
+  jenis-kelamin: "Laki-laki"
+  telepon: "08999093934"
+  email: "gilmavira@gmail.com"
+  angkatan: "2024"
+  semester: "5 (Lima)"
 
 pembimbing-departemen:
-  nama: "[Nama Pembimbing Departemen dan Gelar]"
-  nip: "[XXXXXXXXXXXXXXX]"
+  nama: "Dr. Anny Yuniarti, S.Kom, M.Comp.Sc."
+  nip: "198106222005012002"
 
 pembimbing-lapangan:
-  nama: "[Nama Pembimbing Lapangan dan Gelar]"
-  nip: "[XXXXXXXXXXXXXXX]"
+  nama: "Baskoro Adi Pratomo, S.Kom., M.Kom., Ph.D."
+  nip: "198702182014041001"
 
 # Tempat pelaksanaan KERJA PRAKTIK
 instansi:
-  nama: "[Nama Instansi/Perusahaan]"
-  alamat: "[Alamat Instansi/Perusahaan]"
+  nama: "Networking Technology and Intelligent Cybersecurity Laboratory"
+  alamat: "Departemen Teknik Informatika, Institut Teknologi Sepuluh Nopember, Kampus ITS Sukolilo, Surabaya 60111"
 
 # Periode pelaksanaan — tampil: "Periode: <mulai> – <selesai>"
 periode:
-  mulai: "[Tanggal Mulai]"
-  selesai: "[Tanggal Selesai]"
+  mulai: "9 Juli 2026"
+  selesai: "9 November 2026"
 
 institusi:
   departemen: "Departemen Teknik Informatika"
@@ -48,7 +48,7 @@ institusi:
   kota: "Surabaya"
 
 # Tahun pada sampul
-tahun: "[Tahun]"
+tahun: "2026"
 
 # Tanggal penandatanganan (Lembar Pengesahan & Kata Pengantar)
-tanggal-laporan: "[Tanggal Bulan Tahun]"
+tanggal-laporan: "2 Desember 2026"

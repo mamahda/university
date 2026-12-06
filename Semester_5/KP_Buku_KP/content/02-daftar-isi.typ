@@ -9,7 +9,8 @@
 #show outline.entry: it => {
   show linebreak: [ ]
   set text(size: 11pt, weight: "regular")
-  v(0.8em, weak: true)
+  // Jarak antar-entri seragam di semua daftar; baris lanjutan entri tetap rapat.
+  set block(above: 0.75em, below: 0.75em)
   it
 }
 

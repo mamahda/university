@@ -20,7 +20,7 @@
   // Typography
   set text(
     font: "Times New Roman",
-    size: 12pt,
+    size: 11pt,
     lang: "id",
     hyphenate: false,
   )
@@ -30,6 +30,7 @@
     leading: 0.65em,
     spacing: 1.5em,
     linebreaks: "optimized",
+    first-line-indent: (amount: 0.75cm, all: true),
   )
 
   // List & enum
@@ -58,6 +59,11 @@
   show table: set par(justify: true, first-line-indent: 0pt)
   set table(stroke: 0.5pt, inset: 6pt)
 
+  // Tabel dan kode sumber boleh terpotong antarhalaman agar tidak menyisakan ruang kosong.
+  // Baris yang ditandai table.header diulang di halaman lanjutan.
+  show figure.where(kind: table): set block(breakable: true)
+  show figure.where(kind: "kode"): set block(breakable: true)
+
   // Heading setup + figure counter reset per bab
   set heading(numbering: (..nums) => {
     let n = nums.pos()
@@ -76,7 +82,7 @@
 
     align(center)[
       #block(above: 0pt, below: 0pt,
-        text(size: 14pt, weight: "bold")[
+        text(size: 13pt, weight: "bold")[
           #if it.numbering != none [
             BAB #counter(heading).display("1") \
           ]
@@ -89,7 +95,7 @@
 
   show heading.where(level: 2): it => {
     block(above: 1.2em, below: 0.6em,
-      text(size: 13pt, weight: "bold")[
+      text(size: 12pt, weight: "bold")[
         #counter(heading).display("1.1") #h(0.4em) #it.body
       ]
     )
@@ -97,7 +103,7 @@
 
   show heading.where(level: 3): it => {
     block(above: 1.2em, below: 0.6em,
-      text(size: 12pt, weight: "bold")[
+      text(size: 11pt, weight: "bold")[
         #counter(heading).display("1.1.1") #h(0.4em) #it.body
       ]
     )
@@ -105,7 +111,7 @@
 
   show heading.where(level: 4): it => {
     block(above: 1.2em, below: 0.6em,
-      text(size: 12pt, weight: "regular")[
+      text(size: 11pt, weight: "regular")[
         #counter(heading).display("1.1.1.1") #h(0.4em) #it.body
       ]
     )

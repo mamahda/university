@@ -6,14 +6,14 @@
 
 #let lembar-pengesahan(data) = {
   headz[LEMBAR PENGESAHAN]
-  v(0.8cm)
+  v(0.3cm)
   set par(first-line-indent: 0pt, justify: false)
 
   align(center)[
     #text(size: 12pt, weight: "bold")[#data.tipe]
-    #v(0.5cm)
+    #v(0.3cm)
     #text(size: 12pt, weight: "bold")[#data.judul]
-    #v(0.9cm)
+    #v(0.5cm)
     Oleh:
     #v(0.3cm)
     #grid(
@@ -23,9 +23,9 @@
     )
   ]
 
-  v(0.9cm)
+  v(0.5cm)
   [Disetujui oleh Pembimbing Kerja Praktik:]
-  v(0.8cm)
+  v(0.3cm)
 
   let tanda-tangan = (
     (data.pembimbing-departemen, "Pembimbing Departemen"),
@@ -35,12 +35,12 @@
   for (i, (orang, jabatan)) in tanda-tangan.enumerate() {
     set text(size: 11pt)
     grid(
-      columns: (0.7cm, 1fr, 3.3cm),
-      align: (left, left, left),
-      [#(i + 1).],
-      [#orang.nama \ NIP. #orang.nip],
-      [(#jabatan)],
+      columns: (0.7cm, 1fr, 4.4cm),
+      align: (left, left, center),
+      [#(i + 1).], [#orang.nama \ NIP. #orang.nip],
+      // Ruang tanda tangan di atas jabatan
+      [#v(2.4cm) (#jabatan)],
     )
-    v(1.4cm)
+    v(0.4cm)
   }
 }

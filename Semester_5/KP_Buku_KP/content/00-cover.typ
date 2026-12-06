@@ -21,7 +21,7 @@
 
   // Judul laporan
   #text(size: 12pt, weight: "bold")[#data.judul]
-  #v(0.7cm)
+  #v(0.5cm)
 
   // Tempat & waktu pelaksanaan
   #text(size: 10pt)[
@@ -29,15 +29,14 @@
     #data.instansi.alamat \
     Periode: #data.periode.mulai – #data.periode.selesai
   ]
-  #v(1.0cm)
+  #v(0.5cm)
 
   // Penulis
   #text(size: 10pt, weight: "bold")[Oleh:]
   #v(0.35cm)
   #grid(
     columns: (5.2cm, auto),
-    text(size: 10pt)[#data.mahasiswa.nama],
-    text(size: 10pt)[#data.mahasiswa.nrp],
+    text(size: 10pt)[#data.mahasiswa.nama], text(size: 10pt)[#data.mahasiswa.nrp],
   )
   #v(0.4cm)
 
@@ -51,7 +50,7 @@
     #text(weight: "bold")[Pembimbing Lapangan] \
     #data.pembimbing-lapangan.nama
   ]
-  #v(0.8cm)
+  #v(0.5cm)
 
   // Institusi
   #text(size: 10pt)[
