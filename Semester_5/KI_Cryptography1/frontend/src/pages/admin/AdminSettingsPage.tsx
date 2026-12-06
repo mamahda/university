@@ -19,10 +19,19 @@ interface SettingsForm {
   max_team_size: string
 }
 
+// shortcut: the form reads and writes deadlines in WIB (UTC+7), the event's own zone; switch to
+// the browser's offset if the committee ever works across time zones.
+const WIB_MS = 7 * 60 * 60 * 1000
+
+/** Server ISO timestamp → the `YYYY-MM-DDTHH:mm` WIB wall time a datetime-local input takes. */
+function toWibInput(iso: string | null): string {
+  return iso ? new Date(Date.parse(iso) + WIB_MS).toISOString().slice(0, 16) : ''
+}
+
 function toForm(settings: PublicSettings): SettingsForm {
   return {
-    registration_deadline: settings.registration_deadline ?? '',
-    submission_deadline: settings.submission_deadline ?? '',
+    registration_deadline: toWibInput(settings.registration_deadline),
+    submission_deadline: toWibInput(settings.submission_deadline),
     min_team_size: String(settings.min_team_size),
     max_team_size: String(settings.max_team_size),
   }
@@ -54,8 +63,8 @@ export function AdminSettingsPage() {
       }
       return apiClient.admin.updateSettings({
         // An empty field clears the deadline; the contract accepts null there.
-        registration_deadline: form.registration_deadline.trim() || null,
-        submission_deadline: form.submission_deadline.trim() || null,
+        registration_deadline: form.registration_deadline ? `${form.registration_deadline}:00+07:00` : null,
+        submission_deadline: form.submission_deadline ? `${form.submission_deadline}:00+07:00` : null,
         min_team_size: Number(form.min_team_size),
         max_team_size: Number(form.max_team_size),
       })
@@ -83,18 +92,15 @@ export function AdminSettingsPage() {
       return
     }
 
-    const registration = form.registration_deadline.trim()
-    const submission = form.submission_deadline.trim()
     const minSize = Number(form.min_team_size)
     const maxSize = Number(form.max_team_size)
 
-    const unparseable = [registration, submission].some(
-      (value) => value !== '' && Number.isNaN(Date.parse(value)),
-    )
-    if (unparseable) {
-      setFormError(
-        'Tenggat harus berupa timestamp ISO 8601 beserta offset, contoh 2026-11-20T23:59:00+07:00.',
-      )
+    // A half-typed date leaves the input's value empty, which would otherwise clear the deadline.
+    const halfTyped = Array.from(
+      event.currentTarget.querySelectorAll<HTMLInputElement>('input[type="datetime-local"]'),
+    ).some((input) => input.validity.badInput)
+    if (halfTyped) {
+      setFormError('Tanggal atau jam tenggat belum lengkap.')
       return
     }
     if (!Number.isInteger(minSize) || minSize < 1 || !Number.isInteger(maxSize) || maxSize < 1) {
@@ -157,13 +163,10 @@ export function AdminSettingsPage() {
                 <input
                   id="registration-deadline-input"
                   data-testid="registration-deadline-input"
-                  type="text"
-                  inputMode="text"
-                  spellCheck={false}
+                  type="datetime-local"
                   value={form.registration_deadline}
                   onChange={(event) => update('registration_deadline', event.target.value)}
-                  placeholder="2026-11-20T23:59:00+07:00"
-                  className={`mt-1 ${INPUT} font-mono text-xs`}
+                  className={`mt-1 ${INPUT} [color-scheme:dark]`}
                 />
               </div>
 
@@ -174,13 +177,10 @@ export function AdminSettingsPage() {
                 <input
                   id="submission-deadline-input"
                   data-testid="submission-deadline-input"
-                  type="text"
-                  inputMode="text"
-                  spellCheck={false}
+                  type="datetime-local"
                   value={form.submission_deadline}
                   onChange={(event) => update('submission_deadline', event.target.value)}
-                  placeholder="2026-12-05T23:59:00+07:00"
-                  className={`mt-1 ${INPUT} font-mono text-xs`}
+                  className={`mt-1 ${INPUT} [color-scheme:dark]`}
                 />
               </div>
 
@@ -217,9 +217,8 @@ export function AdminSettingsPage() {
               </div>
             </div>
 
-            <p className={`${WELL} px-3 py-2.5 text-xs text-ink-3`}>
-              Tenggat memakai format ISO 8601 lengkap dengan offset zona waktu, sehingga tidak ada
-              penafsiran ganda antara server dan browser peserta.
+            <p className={`${WELL} px-3 py-2.5 text-sm text-ink-3`}>
+              Semua waktu dalam WIB (UTC+7). Kosongkan tenggat untuk menghapusnya.
             </p>
 
             <button

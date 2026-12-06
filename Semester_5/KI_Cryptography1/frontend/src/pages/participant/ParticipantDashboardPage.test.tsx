@@ -45,7 +45,7 @@ describe('computeCountdown helper', () => {
 })
 
 describe('ParticipantDashboardPage', () => {
-  it('renders deadline countdowns, dual status cards (menunggu + draft team), and every submission section', async () => {
+  it('renders deadline countdowns and lists only what is still missing, per area', async () => {
     const sessionUser = seedMockActiveSession('budi@mahasiswa.ac.id')!
     useAuthStore.getState().setSessionUser(sessionUser)
 
@@ -53,45 +53,46 @@ describe('ParticipantDashboardPage', () => {
       routerProps: { initialEntries: ['/dashboard'] },
     })
 
-    expect(
-      screen.getByRole('heading', { name: /^Ruang Peserta$/ }),
-    ).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /^Dashboard$/ })).toBeInTheDocument()
 
     const regCard = await screen.findByTestId('registration-countdown-card')
     const subCard = await screen.findByTestId('submission-countdown-card')
     expect(within(regCard).getByText(/Tenggat Pendaftaran Peserta/i)).toBeInTheDocument()
     expect(within(subCard).getByText(/Tenggat Pengumpulan Karya/i)).toBeInTheDocument()
 
-    const verificationCard = await screen.findByTestId('verification-status-card')
-    expect(await within(verificationCard).findByText('Menunggu Verifikasi')).toBeInTheDocument()
-    expect(await within(verificationCard).findByText('3/3 terunggah')).toBeInTheDocument()
+    expect(await screen.findByTestId('verification-status-badge')).toHaveTextContent(
+      'Menunggu verifikasi',
+    )
+    // Budi: personal complete; team joined but Sari's documents are missing; no team work yet.
+    expect(screen.getByTestId('todo-summary')).toHaveTextContent('6 dari 12 langkah selesai')
+
+    const personal = screen.getByTestId('todo-personal')
+    expect(within(personal).getByText('Semua sudah dikumpulkan')).toBeInTheDocument()
+
+    const team = screen.getByTestId('todo-team')
     expect(
-      within(verificationCard).getByText(/Institut Teknologi Sepuluh Nopember/i),
+      within(team).getByText('Semua anggota melengkapi data diri dan dokumen'),
     ).toBeInTheDocument()
+    expect(within(team).queryByText('Buat atau gabung tim')).not.toBeInTheDocument()
 
-    const teamCard = await screen.findByTestId('team-status-card')
-    expect(await within(teamCard).findByText('Draft')).toBeInTheDocument()
-    expect(within(teamCard).getByText('Tim Garuda')).toBeInTheDocument()
-    expect(within(teamCard).getByText('K7M2Q9XA')).toBeInTheDocument()
-    expect(within(teamCard).getByText('1/2 anggota lengkap')).toBeInTheDocument()
-
-    const missingList = within(teamCard).getByTestId('finalize-missing-list')
-    expect(within(missingList).getByText(/Proposal PDF belum diunggah/i)).toBeInTheDocument()
-    expect(within(missingList).getByText(/Video Demo MP4 belum diunggah/i)).toBeInTheDocument()
+    const submission = screen.getByTestId('todo-team-submission')
+    for (const label of [
+      'Unggah proposal PDF',
+      'Proposal ditandatangani ketua',
+      'Unggah video demo MP4',
+      'Simpan link repositori GitHub',
+      'Submit final',
+    ]) {
+      expect(within(submission).getByText(label)).toBeInTheDocument()
+    }
+    expect(
+      within(submission).getByRole('link', { name: /Buka Submission Tim/i }),
+    ).toHaveAttribute('href', '/team/submission')
 
     expect(screen.queryByTestId('rejection-alert')).not.toBeInTheDocument()
-
-    // Documents, team and video are sections of this same page now.
-    expect(screen.getByRole('heading', { name: /^DOKUMEN$/ })).toBeInTheDocument()
-    expect(
-      screen.getByRole('heading', { name: /Team & Submission Workspace/i }),
-    ).toBeInTheDocument()
-    expect(
-      screen.getByRole('heading', { name: /Video Demo Upload & Player/i }),
-    ).toBeInTheDocument()
-    expect(screen.getByTestId('documents-section')).toBeInTheDocument()
-    expect(screen.getByTestId('team-section')).toBeInTheDocument()
-    expect(screen.getByTestId('video-section')).toBeInTheDocument()
+    // The work itself lives on its own pages now, not on the dashboard.
+    expect(screen.queryByTestId('team-card')).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: /^DOKUMEN$/ })).not.toBeInTheDocument()
   })
 
   it('displays Tenggat Terlewat badge when competition deadlines are in the past', async () => {
@@ -116,7 +117,7 @@ describe('ParticipantDashboardPage', () => {
     expect(within(regCard).getByText('Tenggat Terlewat')).toBeInTheDocument()
   })
 
-  it('shows rejection reason alert (ditolak), Belum Bertim card, and links the CTA to the documents section', async () => {
+  it('shows the rejection reason and sends the participant to Submission Personal to fix it', async () => {
     const sessionUser = seedMockActiveSession('ditolak@mahasiswa.ac.id')!
     useAuthStore.getState().setSessionUser(sessionUser)
 
@@ -133,15 +134,13 @@ describe('ParticipantDashboardPage', () => {
         /Scan KTM tidak terbaca, mohon unggah ulang dokumen yang jelas\./i,
       ),
     ).toBeInTheDocument()
+    expect(
+      within(rejectionAlert).getByRole('link', { name: /Perbaiki di Submission Personal/i }),
+    ).toHaveAttribute('href', '/profile')
 
     expect(await screen.findByTestId('verification-status-badge')).toHaveTextContent('Ditolak')
-    expect(await screen.findByTestId('team-status-badge')).toHaveTextContent('Belum Bertim')
-
     expect(
-      within(rejectionAlert).getByRole('link', { name: /Unggah Ulang Dokumen/i }),
-    ).toHaveAttribute('href', '#documents-section')
-    expect(
-      await screen.findByRole('heading', { name: /^DOKUMEN$/ }),
+      within(await screen.findByTestId('todo-team')).getByText('Buat atau gabung tim'),
     ).toBeInTheDocument()
   })
 
@@ -180,6 +179,6 @@ describe('ParticipantDashboardPage', () => {
     await waitFor(() => {
       expect(screen.queryByTestId('dashboard-error-alert')).not.toBeInTheDocument()
     })
-    expect(screen.getByTestId('team-status-badge')).toHaveTextContent('Belum Bertim')
+    expect(within(screen.getByTestId('todo-team')).getByText('Buat atau gabung tim')).toBeInTheDocument()
   })
 })

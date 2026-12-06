@@ -9,14 +9,14 @@ test.describe('Phase 0 & 1 Frontend Smoke & Route Guard E2E', () => {
     await expect(
       page.getByRole('heading', { name: 'Platform Pendaftaran Schematics NIC' }),
     ).toBeVisible()
-    await expect(page.getByTestId('settings-summary')).toContainText('2–4 members')
+    await expect(page.getByTestId('settings-summary')).toContainText('2–4 anggota')
     await expect(page.getByTestId('settings-summary')).toContainText('100 MB')
 
     // Navigating directly to a protected route redirects unauthenticated visitors to /login
     await page.goto('/admin/benchmarks')
     await expect(page).toHaveURL(/\/login$/)
     await expect(
-      page.getByRole('heading', { name: 'Masuk ke Schematics NIC' }),
+      page.getByRole('heading', { name: 'LOGIN' }),
     ).toBeVisible()
 
     // Logging in as superadmin grants access to Anggota D's /admin/benchmarks route

@@ -30,14 +30,15 @@ test.describe('Phase 1 Authentication & Explicit Privacy Consent E2E', () => {
 
     await expect(page).toHaveURL(/\/dashboard$/)
     await expect(
-      page.getByRole('heading', { name: 'Participant Dashboard' }),
+      page.getByRole('heading', { name: 'Dashboard', exact: true }),
     ).toBeVisible()
     await expect(page.getByTestId('session-badge')).toContainText(`${uniqueEmail} (peserta)`)
 
-    // Logout clears session and returns to /login
+    // Logout clears session and returns to /login (the login screen has no top bar)
     await page.getByRole('button', { name: 'Keluar' }).click()
     await expect(page).toHaveURL(/\/login$/)
-    await expect(page.getByTestId('session-badge')).toContainText('Guest')
+    await expect(page.getByRole('heading', { name: 'LOGIN' })).toBeVisible()
+    await expect(page.getByTestId('session-badge')).toHaveCount(0)
   })
 
   test('displays auth error on invalid credentials and redirects consented participant to dashboard on valid login', async ({
@@ -58,7 +59,7 @@ test.describe('Phase 1 Authentication & Explicit Privacy Consent E2E', () => {
 
     await expect(page).toHaveURL(/\/dashboard$/)
     await expect(
-      page.getByRole('heading', { name: 'Participant Dashboard' }),
+      page.getByRole('heading', { name: 'Dashboard', exact: true }),
     ).toBeVisible()
   })
 })

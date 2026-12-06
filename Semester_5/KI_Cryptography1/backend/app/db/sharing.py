@@ -16,16 +16,8 @@ from app.db.settings_store import get_setting
 # Field profil/dokumen milik peserta yang boleh dibagikan. Email, nama file asli
 # (item anak), item tim, dan catatan internal tidak termasuk.
 SHAREABLE_FIELDS = (
-    "full_name",
-    "nim",
-    "study_program",
-    "institution",
-    "birth_date",
-    "domicile",
-    "phone",
-    "ktp",
-    "ktm",
-    "twibbon",
+    "full_name", "nim", "study_program", "institution", "birth_date",
+    "domicile", "phone", "ktp", "ktm", "twibbon",
 )
 MAX_APPROVE_ITEMS = 20
 
@@ -65,8 +57,8 @@ def get_request(
     ('owner' atau 'requester'), atau 404. Kedua pihak harus masih peserta aktif
     dengan consent berlaku.
 
-    Contoh: keputusan owner -> party='owner', status='pending'; mengambil data
-    penerima -> party='requester', status='approved' lalu `active_grants()`.
+    Keputusan owner memakai party='owner', status='pending'.
+    Penerima yang mengambil data memakai party='requester', status='approved'.
     """
     row = db.execute(
         "SELECT * FROM sharing_requests WHERE id = ?", (request_id,)
@@ -124,30 +116,3 @@ def aes_sealed(db: sqlite3.Connection, ciphertext_id: str) -> SealedCiphertext:
         hmac_tag=row["hmac_tag"],
         ciphertext=b"",
     )
-
-
-def active_grants(db: sqlite3.Connection, request_id: str) -> list[sqlite3.Row]:
-    """Grant yang masih sah untuk mengambil data: item induk aktif milik owner,
-    field yang boleh dibagikan, dan masih menunjuk baris ciphertext AES item itu.
-
-    Pemanggil wajib sudah memeriksa request lewat `get_request(..., status='approved')`.
-    Grant untuk item yang sudah diganti otomatis hilang (cascade dari ciphertexts).
-    """
-    return db.execute(
-        "SELECT sharing_grants.*, items.field, items.content_type, items.size_bytes, "
-        "items.storage, ciphertexts.nonce, ciphertexts.hmac_tag, ciphertexts.key_version, "
-        "ciphertexts.blob, ciphertexts.path "
-        "FROM sharing_grants "
-        "JOIN sharing_requests ON sharing_requests.id = sharing_grants.request_id "
-        "JOIN items ON items.id = sharing_grants.item_id "
-        "JOIN ciphertexts ON ciphertexts.id = sharing_grants.ciphertext_id "
-        "AND ciphertexts.item_id = items.id AND ciphertexts.cipher = 'aes' "
-        "JOIN sharing_public_keys ON sharing_public_keys.id = sharing_grants.recipient_key_id "
-        "AND sharing_public_keys.user_id = sharing_requests.requester_id "
-        "WHERE sharing_grants.request_id = ? "
-        "AND items.owner_user_id = sharing_requests.owner_id "
-        "AND items.parent_item_id IS NULL AND items.shredded_at IS NULL "
-        f"AND items.field IN ({_FIELD_PLACEHOLDERS}) "
-        "ORDER BY items.field, items.id",
-        (request_id, *SHAREABLE_FIELDS),
-    ).fetchall()

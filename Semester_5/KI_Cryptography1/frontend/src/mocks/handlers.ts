@@ -45,6 +45,8 @@ import {
   validateRepoUrl,
   validateTeamName,
 } from '../lib/teamValidation'
+import { createSharingHandlers, resetMockSharing } from './sharingHandlers'
+import { createSigningHandlers, resetMockSigning } from './signingHandlers'
 
 export const DEFAULT_MOCK_SETTINGS: PublicSettings = {
   registration_deadline: '2026-11-20T23:59:00+07:00',
@@ -241,6 +243,7 @@ function createInitialStateData(policyVersion: string): {
         full_name: 'Budi Santoso',
         is_leader: true,
         profile_complete: true,
+        verification_status: 'menunggu',
         documents_complete: true,
       },
       {
@@ -248,6 +251,7 @@ function createInitialStateData(policyVersion: string): {
         full_name: 'Sari Dewi',
         is_leader: false,
         profile_complete: true,
+        verification_status: 'belum_lengkap',
         documents_complete: false,
       },
     ],
@@ -702,6 +706,8 @@ function generateMockInviteCode(seed: number): string {
 }
 
 export function resetMockState(): void {
+  resetMockSharing()
+  resetMockSigning()
   const fresh = createInitialStateData(DEFAULT_POLICY_VERSION)
   mockState.settings = structuredClone(DEFAULT_MOCK_SETTINGS)
   mockState.policyVersion = DEFAULT_POLICY_VERSION
@@ -736,13 +742,6 @@ export function setMockRegistrationDeadline(deadlineIso: string): void {
   mockState.settings = {
     ...mockState.settings,
     registration_deadline: deadlineIso,
-  }
-}
-
-export function setMockMaxTeamSize(maxTeamSize: number): void {
-  mockState.settings = {
-    ...mockState.settings,
-    max_team_size: maxTeamSize,
   }
 }
 
@@ -934,6 +933,41 @@ function verifyCsrf(request: Request): Response | null {
     )
   }
   return null
+}
+
+/** Stores `bytes` as the team's proposal; a re-upload replaces the previous version. */
+function storeProposalItem(
+  record: { user: Pick<Me, 'email'> },
+  team: Team,
+  bytes: Uint8Array,
+  originalFilename: string,
+): ItemMeta {
+  const previous = team.submission.proposal
+  if (previous) {
+    mockState.items.delete(previous.item_id)
+  }
+
+  const newItem: ItemMeta = {
+    item_id: `33333333-4444-4555-8666-${String(++mockState.nextIdCounter).padStart(12, '0')}`,
+    field: 'proposal',
+    content_type: 'application/pdf',
+    size_bytes: bytes.byteLength,
+    original_filename: originalFilename,
+    uploaded_at: new Date().toISOString(),
+  }
+
+  mockState.items.set(newItem.item_id, {
+    meta: newItem,
+    bytes,
+    ownerEmail: record.user.email,
+    tampered: false,
+  })
+
+  syncTeamDerivedState({
+    ...team,
+    submission: { ...team.submission, proposal: newItem },
+  })
+  return newItem
 }
 
 function isRegistrationDeadlinePassed(): boolean {
@@ -1203,6 +1237,16 @@ const MOCK_BENCHMARK_RUNS: MockBenchmarkRun[] = [
 ]
 
 export const handlers = [
+  ...createSharingHandlers({ requireRole, verifyCsrf }),
+  ...createSigningHandlers({
+    requireRole,
+    requireSession: getAuthenticatedRecord,
+    verifyCsrf,
+    requireSubmissionLeader,
+    getItem: (itemId) => mockState.items.get(itemId),
+    saveProposal: storeProposalItem,
+  }),
+
   http.get('*/api/settings', () => {
     return HttpResponse.json(mockState.settings, { status: 200 })
   }),
@@ -1901,6 +1945,7 @@ export const handlers = [
           full_name: record.profile.full_name,
           is_leader: true,
           profile_complete: record.profile.profile_complete,
+          verification_status: record.profile.verification_status,
           documents_complete: record.documents.documents_complete,
         },
       ],
@@ -2024,6 +2069,7 @@ export const handlers = [
           full_name: record.profile.full_name,
           is_leader: false,
           profile_complete: record.profile.profile_complete,
+          verification_status: record.profile.verification_status,
           documents_complete: record.documents.documents_complete,
         },
       ],
@@ -2269,32 +2315,7 @@ export const handlers = [
       originalFilename = encodedFilename
     }
 
-    // Re-uploading replaces the previous version.
-    const previous = team.submission.proposal
-    if (previous) {
-      mockState.items.delete(previous.item_id)
-    }
-
-    const newItem: ItemMeta = {
-      item_id: `33333333-4444-4555-8666-${String(++mockState.nextIdCounter).padStart(12, '0')}`,
-      field: 'proposal',
-      content_type: 'application/pdf',
-      size_bytes: rawBytes.byteLength,
-      original_filename: originalFilename,
-      uploaded_at: new Date().toISOString(),
-    }
-
-    mockState.items.set(newItem.item_id, {
-      meta: newItem,
-      bytes: rawBytes,
-      ownerEmail: record.user.email,
-      tampered: false,
-    })
-
-    syncTeamDerivedState({
-      ...team,
-      submission: { ...team.submission, proposal: newItem },
-    })
+    const newItem = storeProposalItem(record, team, rawBytes, originalFilename)
 
     return HttpResponse.json(newItem, { status: 201 })
   }),

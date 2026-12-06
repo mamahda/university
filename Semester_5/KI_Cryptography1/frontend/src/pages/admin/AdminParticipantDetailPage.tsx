@@ -79,6 +79,8 @@ export function AdminParticipantDetailPage() {
   })
 
   const detail = detailQuery.data
+  // The server answers 409 for these, so the decision stays locked until the participant finishes.
+  const isIncomplete = detail?.verification_status === 'belum_lengkap'
 
   function handleApprove() {
     setNoteError(null)
@@ -220,6 +222,16 @@ export function AdminParticipantDetailPage() {
               Keputusan verifikasi
             </h2>
 
+            {isIncomplete ? (
+              <p
+                data-testid="decision-locked"
+                className={`mt-3 ${WELL} px-3 py-2.5 text-sm text-ink-2`}
+              >
+                Peserta belum melengkapi data diri dan dokumen, jadi belum bisa disetujui atau
+                ditolak.
+              </p>
+            ) : null}
+
             <div className="mt-3">
               <label htmlFor="note-input" className={LABEL}>
                 Catatan panitia
@@ -259,7 +271,7 @@ export function AdminParticipantDetailPage() {
                 type="button"
                 data-testid="approve-btn"
                 onClick={handleApprove}
-                disabled={verifyMutation.isPending}
+                disabled={verifyMutation.isPending || isIncomplete}
                 className={BTN_PRIMARY}
               >
                 <Check className="h-4 w-4" aria-hidden="true" />
@@ -269,7 +281,7 @@ export function AdminParticipantDetailPage() {
                 type="button"
                 data-testid="reject-btn"
                 onClick={handleReject}
-                disabled={verifyMutation.isPending}
+                disabled={verifyMutation.isPending || isIncomplete}
                 className={BTN_DANGER}
               >
                 <X className="h-4 w-4" aria-hidden="true" />

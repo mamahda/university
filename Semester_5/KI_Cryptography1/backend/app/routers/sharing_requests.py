@@ -62,7 +62,6 @@ def _conflict(code: str, message: str) -> HTTPException:
 
 
 def _wrap_service():
-    """Fungsi rewrap milik anggota 3 (`wrap_existing_aes_keys`)."""
     # shortcut: diimpor saat dipakai karena modul anggota 3 belum ada di branch ini;
     # pindahkan ke import biasa di atas file setelah branch anggota 3 digabung.
     try:

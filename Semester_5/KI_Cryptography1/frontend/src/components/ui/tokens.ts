@@ -102,7 +102,3 @@ const NAV_BTN =
 export const NAV_BTN_FILLED = `${NAV_BTN} bg-sky text-black hover:bg-sky-soft ${'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-soft'}`
 
 export const NAV_BTN_OUTLINE = `${NAV_BTN} border-[0.8px] border-sky-soft text-white hover:bg-white/10 ${'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-soft'}`
-
-/** Status pill base; callers append their own pale tint and same-hue text. */
-export const PILL =
-  'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium whitespace-nowrap'

@@ -22,15 +22,16 @@ Ukuran pada `--sizes` adalah **byte**. Database terpisah tidak muncul di dashboa
 
 Default pengukuran:
 
-| Parameter | Nilai |
-| --- | --- |
-| Cipher | AES-256-CTR, DES-CTR, RC4-drop3072; ketiganya dengan HMAC-SHA256 |
-| Ukuran | 100 B, 524288 B, 2097152 B, 5242880 B, 104857600 B |
-| Warm-up | 3 per cipher dan ukuran; tidak disimpan |
-| Pengulangan | 30 per cipher dan ukuran; CLI menolak nilai di bawah 30 |
-| Urutan | Cipher digilir pada setiap pengulangan |
-| Timer | `time.perf_counter_ns()` |
-| Sumber | `controlled` |
+
+| Parameter   | Nilai                                                            |
+| ----------- | ---------------------------------------------------------------- |
+| Cipher      | AES-256-CTR, DES-CTR, RC4-drop3072; ketiganya dengan HMAC-SHA256 |
+| Ukuran      | 100 B, 524288 B, 2097152 B, 5242880 B, 104857600 B               |
+| Warm-up     | 3 per cipher dan ukuran; tidak disimpan                          |
+| Pengulangan | 30 per cipher dan ukuran; CLI menolak nilai di bawah 30          |
+| Urutan      | Cipher digilir pada setiap pengulangan                           |
+| Timer       | `time.perf_counter_ns()`                                         |
+| Sumber      | `controlled`                                                     |
 
 Data acak disiapkan di RAM sebelum timer. Cipher diukur melalui modul kripto yang sama dengan aplikasi. Pengukuran `enc`/`dec` termasuk pembuatan objek cipher, transformasi data dan, untuk RC4, pembuangan 3072 byte awal. Tidak termasuk HMAC, pembangkitan kunci data, SQLite, CSV, jaringan, atau I/O file.
 
@@ -54,11 +55,12 @@ GET /api/admin/benchmarks?source=controlled&operation=enc&run_id=<id>
 
 Autentikasi: sesi role **superadmin**, cookie ikut dikirim (`credentials: include`). GET tidak memerlukan header CSRF. Tidak ada endpoint HTTP untuk memulai benchmark CPU berat; jalankan melalui CLI.
 
-| Query | Opsional | Perilaku |
-| --- | --- | --- |
-| `source` | Ya | `controlled` atau `live`; default **controlled** |
-| `operation` | Ya | `enc`, `dec`, `hmac`, `wrap`; jika kosong mengembalikan semua operasi |
-| `run_id` | Ya | Run pada source tersebut; default run terbaru |
+
+| Query       | Opsional | Perilaku                                                              |
+| ----------- | -------- | --------------------------------------------------------------------- |
+| `source`    | Ya       | `controlled` atau `live`; default **controlled**                      |
+| `operation` | Ya       | `enc`, `dec`, `hmac`, `wrap`; jika kosong mengembalikan semua operasi |
+| `run_id`    | Ya       | Run pada source tersebut; default run terbaru                         |
 
 Data controlled dan live, run berbeda, serta lingkungan berbeda tidak digabung dalam satu statistik. `runs` selalu berisi daftar run untuk source terpilih, meskipun query operation hanya memilih satu operasi.
 
@@ -113,7 +115,7 @@ interface BenchmarkResponse {
 ## 4. Aturan tampilan dan satuan
 
 - Grafik X: `size_bytes`, sebaiknya skala logaritmik. Warna/seri: `cipher`.
-- Grafik throughput Y: `median_mb_s`. Rentang error bar: **`q1_mb_s` hingga `q3_mb_s`**.
+- Grafik throughput Y: `median_mb_s`. Rentang error bar: `q1_mb_s` **hingga** `q3_mb_s`.
 - **MB/s memakai 1 MB = 1000000 byte.** Ukuran data default tertentu memakai kelipatan MiB (1048576 byte); label ukuran harus konsisten.
 - Waktu ditampilkan sebagai mikrodetik dengan `median_ns / 1000`; rentang waktunya `q1_ns / 1000` sampai `q3_ns / 1000`.
 - Kuartil dihitung dari sampel mentah dengan metode inclusive. Kuartil throughput dihitung dari throughput setiap sampel, bukan membalik kuartil durasi.
@@ -127,13 +129,14 @@ interface BenchmarkResponse {
 
 Error mengikuti envelope API `{error: {code, message, details?}}`.
 
-| Status | Arti |
-| --- | --- |
-| 400 | Nilai query source/operation tidak valid |
-| 401 | Belum login/sesi tidak valid |
-| 403 | Bukan superadmin |
-| 404 | run_id tidak ditemukan pada source terpilih |
-| 409 | Satu run mempunyai metadata lingkungan yang tidak konsisten |
+
+| Status | Arti                                                        |
+| ------ | ----------------------------------------------------------- |
+| 400    | Nilai query source/operation tidak valid                    |
+| 401    | Belum login/sesi tidak valid                                |
+| 403    | Bukan superadmin                                            |
+| 404    | run_id tidak ditemukan pada source terpilih                 |
+| 409    | Satu run mempunyai metadata lingkungan yang tidak konsisten |
 
 ## 6. Batas cakupan
 

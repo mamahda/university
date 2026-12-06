@@ -13,6 +13,7 @@ from app.core.crypto import get_crypto_service
 from app.core.limiter import limiter
 from app.core.security import password_hasher
 from app.db.database import connect_db, migrate_db
+from app.db.signing import ensure_ca
 from app.db.users import create_user, email_taken
 from app.routers import (
     account,
@@ -25,6 +26,9 @@ from app.routers import (
     profile,
     sharing_requests,
     teams,
+    sharing_keys,
+    sharing_transfer,
+    signing,
 )
 
 settings = get_settings()
@@ -56,6 +60,9 @@ async def lifespan(app: FastAPI):
     migrate_db(settings.database_path_abs)
     settings.storage_dir_abs.mkdir(parents=True, exist_ok=True)
     _seed_superadmin()
+    with closing(connect_db(settings.database_path_abs)) as connection:
+        ensure_ca(connection)  # start pertama: buat CA RSA-3072 (beberapa detik), sesudahnya no-op
+        connection.commit()
     yield
 
 
@@ -134,9 +141,10 @@ for router in (
     items.router,
     judges.router,
     admin.router,
-    # Assignment 2. Setelah branch anggota 2 dan 3 digabung, tambahkan juga
-    # sharing_keys.router dan sharing_transfer.router (import di atas).
     sharing_requests.router,
+    sharing_keys.router,
+    sharing_transfer.router,
+    signing.router,
 ):
     app.include_router(router, prefix="/api")
 

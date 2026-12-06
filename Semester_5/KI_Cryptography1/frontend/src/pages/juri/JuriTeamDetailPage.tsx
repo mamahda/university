@@ -3,6 +3,7 @@ import { AlertCircle, ArrowLeft, Crown, ExternalLink, GitBranch } from 'lucide-r
 import { Link, useParams } from 'react-router-dom'
 import { apiClient, isApiClientError } from '@/api'
 import { ItemBlobViewer } from '@/components/ui/ItemBlobViewer'
+import { SignatureStatusChip } from '@/components/ui/SignatureStatusChip'
 import {
   CARD,
   FOCUS,
@@ -106,6 +107,15 @@ export function JuriTeamDetailPage() {
                 item={team.proposal}
                 emptyText="Tidak ada berkas yang disubmit."
               />
+              {team.proposal ? (
+                <div
+                  data-testid="proposal-signature"
+                  className="flex flex-wrap items-start gap-x-3 gap-y-1 px-1"
+                >
+                  <span className="text-xs text-ink-3">Tanda tangan proposal</span>
+                  <SignatureStatusChip itemId={team.proposal.item_id} />
+                </div>
+              ) : null}
               <ItemBlobViewer
                 field="video"
                 label="Video Demo MP4"

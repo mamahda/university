@@ -1,32 +1,22 @@
 import { useQuery } from '@tanstack/react-query'
 import {
   AlertCircle,
-  AlertTriangle,
   ArrowRight,
   Check,
-  CheckCircle2,
   Clock,
-  FileCheck2,
   Minus,
   RefreshCw,
-  Users,
   XCircle,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import {
-  apiClient,
-  type FinalizeMissingItem,
-  type VerificationStatus,
-} from '@/api'
+import { apiClient, type VerificationStatus } from '@/api'
 import {
   computeCountdown,
   formatDeadlineDisplay,
   useLiveNow,
 } from '@/lib/countdown'
-import { DocumentsSection } from '@/pages/participant/sections/DocumentsSection'
-import { TeamSection } from '@/pages/participant/sections/TeamSection'
-import { VideoSection } from '@/pages/participant/sections/VideoSection'
 import { useAuthStore } from '@/stores/authStore'
+import { VerificationStatusChip } from '@/components/ui/VerificationStatusChip'
 import {
   BTN_PRIMARY,
   BTN_SECONDARY,
@@ -34,78 +24,25 @@ import {
   FOCUS,
   PAGE_TITLE,
   SECTION_HEADING,
-  WELL,
 } from '@/components/ui/tokens'
 
 /**
- * Dashboard surfaces use two depths only. Cards are *elevated* (`#121212`) and
- * advance toward the reader; inset rows and quick-nav tiles are *recessed*
- * (black) and fall back. Muted text bottoms out at `zinc-400` (7.31:1 on an
- * elevated card, 8.19:1 on a recessed one) — `zinc-500` is 3.88:1 and is never
- * used for text or glyphs.
- *
- * Monospaced, tabular figures mark a value the server computed or verified:
- * the countdown, the policy version, the invite code, readiness counts. Prose
- * stays in the sans face.
+ * The participant's home answers one question: what is still missing? Each area
+ * (personal, team, team submission) lists only its open items and links to the page
+ * where they are done; the work itself lives on those pages.
  */
 
-const VERIFICATION_BADGE_MAP: Record<
-  VerificationStatus,
-  { label: string; className: string }
-> = {
-  belum_lengkap: {
-    label: 'Belum Lengkap',
-    className: 'border-edge bg-panel text-ink-2',
-  },
-  menunggu: {
-    label: 'Menunggu Verifikasi',
-    className: 'border-amber-500/40 bg-amber-950/50 text-amber-200',
-  },
-  terverifikasi: {
-    label: 'Terverifikasi',
-    className: 'border-emerald-500/40 bg-emerald-950/50 text-emerald-200',
-  },
-  ditolak: {
-    label: 'Ditolak',
-    className: 'border-rose-500/40 bg-rose-950/50 text-rose-200',
-  },
-}
-
-const FINALIZE_MISSING_LABELS: Record<FinalizeMissingItem, string> = {
-  proposal: 'Proposal PDF belum diunggah',
-  video: 'Video Demo MP4 belum diunggah',
-  repo_url: 'URL Repositori GitHub belum disimpan',
-  min_members: 'Jumlah anggota tim belum mencapai batas minimum',
-  members_incomplete: 'Masih ada anggota yang belum melengkapi profil/dokumen',
-}
-
-interface StatusChipProps {
+interface TodoItem {
   label: string
-  ready: boolean
+  done: boolean
 }
 
-/**
- * Readiness chip. The state is carried by a glyph and a screen-reader word in
- * addition to color, so it survives color blindness and increased contrast.
- */
-function StatusChip({ label, ready }: StatusChipProps) {
-  return (
-    <div
-      className={`flex items-center justify-center gap-1.5 rounded-xl border px-2 py-1.5 text-center text-sm ${
-        ready
-          ? 'border-emerald-500/30 bg-emerald-950/30 text-emerald-200'
-          : 'border-edge-soft bg-well text-ink-3'
-      }`}
-    >
-      {ready ? (
-        <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-      ) : (
-        <Minus className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-      )}
-      <span>{label}</span>
-      <span className="sr-only">{ready ? '— sudah ada' : '— belum ada'}</span>
-    </div>
-  )
+interface TodoGroup {
+  key: string
+  title: string
+  to: string
+  items: TodoItem[]
+  note?: string
 }
 
 interface DeadlineRowProps {
@@ -168,6 +105,48 @@ function DeadlineRow({ testId, title, subtitle, deadlineIso, nowMs }: DeadlineRo
   )
 }
 
+/** One area of the checklist: its open items, or a single line saying it is done. */
+function TodoColumn({ group }: { group: TodoGroup }) {
+  const missing = group.items.filter((item) => !item.done)
+
+  return (
+    <div data-testid={`todo-${group.key}`} className="flex flex-col p-5">
+      <div className="flex items-baseline justify-between gap-2">
+        <h3 className="text-base font-semibold text-white">{group.title}</h3>
+        <span className="shrink-0 text-xs text-ink-3 tabular-nums">
+          {group.items.length - missing.length}/{group.items.length} selesai
+        </span>
+      </div>
+
+      {missing.length === 0 ? (
+        <p className="mt-3 flex items-center gap-1.5 text-sm text-emerald-200">
+          <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
+          Semua sudah dikumpulkan
+        </p>
+      ) : (
+        <ul className="mt-3 space-y-2">
+          {missing.map((item) => (
+            <li key={item.label} className="flex items-start gap-2 text-sm text-ink-2">
+              <Minus className="mt-1 h-3.5 w-3.5 shrink-0 text-amber-300" aria-hidden="true" />
+              <span>{item.label}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {group.note && <p className="mt-2 text-xs text-ink-3">{group.note}</p>}
+
+      <Link
+        to={group.to}
+        className={`mt-auto inline-flex items-center gap-1.5 self-start rounded-lg pt-4 text-sm font-semibold text-sky transition hover:text-sky-soft ${FOCUS}`}
+      >
+        Buka {group.title}
+        <ArrowRight className="h-4 w-4" aria-hidden="true" />
+      </Link>
+    </div>
+  )
+}
+
 export function ParticipantDashboardPage() {
   const user = useAuthStore((state) => state.user)
   const nowMs = useLiveNow(1000)
@@ -226,84 +205,96 @@ export function ParticipantDashboardPage() {
 
   const verificationStatus: VerificationStatus =
     profile?.verification_status ?? user?.verification_status ?? 'belum_lengkap'
-  const verificationBadge = VERIFICATION_BADGE_MAP[verificationStatus]
 
   const rejectionNote =
     profile?.verification_note ?? user?.verification_note ?? null
 
-  const uploadedDocsCount = [documents?.ktp, documents?.ktm, documents?.twibbon].filter(
-    Boolean,
-  ).length
-
   const isTeamLeader = Boolean(team && user && team.leader_id === user.id)
-  const readyMembersCount = team
-    ? team.members.filter((m) => m.profile_complete && m.documents_complete).length
-    : 0
+  const finalizeMissing = team?.finalize_missing ?? []
+
+  const groups: TodoGroup[] = [
+    {
+      key: 'personal',
+      title: 'Submission Personal',
+      to: '/profile',
+      items: [
+        { label: 'Lengkapi data diri (7 field)', done: Boolean(profile?.profile_complete) },
+        { label: 'Unggah scan KTP', done: Boolean(documents?.ktp) },
+        { label: 'Unggah scan KTM / KRSM', done: Boolean(documents?.ktm) },
+        { label: 'Unggah bukti twibbon', done: Boolean(documents?.twibbon) },
+      ],
+    },
+    {
+      key: 'team',
+      title: 'Tim',
+      to: '/team',
+      items: [
+        { label: 'Buat atau gabung tim', done: Boolean(team) },
+        {
+          label: `Ajak anggota sampai minimal ${settings?.min_team_size ?? 2} orang`,
+          done: Boolean(team) && !finalizeMissing.includes('min_members'),
+        },
+        {
+          label: 'Semua anggota melengkapi data diri dan dokumen',
+          done: Boolean(team) && !finalizeMissing.includes('members_incomplete'),
+        },
+      ],
+    },
+    {
+      key: 'team-submission',
+      title: 'Submission Tim',
+      to: '/team/submission',
+      note: team && !isTeamLeader ? 'Diunggah oleh ketua tim.' : undefined,
+      items: [
+        { label: 'Unggah proposal PDF', done: Boolean(team?.submission.proposal) },
+        {
+          label: 'Proposal ditandatangani ketua',
+          done: Boolean(team?.submission.proposal) && !finalizeMissing.includes('proposal_unsigned'),
+        },
+        { label: 'Unggah video demo MP4', done: Boolean(team?.submission.video) },
+        { label: 'Simpan link repositori GitHub', done: Boolean(team?.submission.repo_url) },
+        { label: 'Submit final', done: team?.status === 'final' },
+      ],
+    },
+  ]
+
+  const allItems = groups.flatMap((group) => group.items)
+  const doneCount = allItems.filter((item) => item.done).length
 
   return (
     <div className="space-y-6">
-      {/* The screen opens on its title and the one deadline that governs it,
-          flat on the page ground: the portal has no tinted hero band. */}
       <section
         data-testid="dashboard-hero"
         className={`relative overflow-hidden ${CARD} p-6 sm:p-8`}
       >
         <div className="flex flex-wrap items-start justify-between gap-6">
           <div className="min-w-0 max-w-xl">
-            <h1 className={PAGE_TITLE}>Ruang Peserta</h1>
+            <h1 className={PAGE_TITLE}>Dashboard</h1>
             <p className="mt-2 text-sm leading-relaxed text-ink-2">
               Selamat datang,{' '}
               <span className="font-semibold text-white">
                 {profile?.full_name || user?.full_name || user?.email || 'Peserta'}
               </span>
             </p>
-
-            <button
-              type="button"
-              onClick={handleRetryAll}
-              disabled={isInitialLoading}
-              aria-busy={isRefreshing}
-              className={`mt-4 ${BTN_SECONDARY}`}
-            >
-              <RefreshCw
-                className={`h-4 w-4 ${isRefreshing ? 'motion-safe:animate-spin' : ''}`}
-                aria-hidden="true"
-              />
-              Segarkan Status
-            </button>
           </div>
 
+          <button
+            type="button"
+            onClick={handleRetryAll}
+            disabled={isInitialLoading}
+            aria-busy={isRefreshing}
+            className={BTN_SECONDARY}
+          >
+            <RefreshCw
+              className={`h-4 w-4 ${isRefreshing ? 'motion-safe:animate-spin' : ''}`}
+              aria-hidden="true"
+            />
+            Segarkan Status
+          </button>
         </div>
 
-        {settings && (
-          <section
-            aria-labelledby="timeline-heading"
-            className="mt-6 border-t border-edge-soft pt-5"
-          >
-            <h2 id="timeline-heading" className={SECTION_HEADING}>
-              Timeline
-            </h2>
-            <ul className="mt-3 divide-y divide-edge-soft">
-              <DeadlineRow
-                testId="registration-countdown-card"
-                subtitle="Pendaftaran & Dokumen"
-                title="Tenggat Pendaftaran Peserta"
-                deadlineIso={settings.registration_deadline}
-                nowMs={nowMs}
-              />
-              <DeadlineRow
-                testId="submission-countdown-card"
-                subtitle="Proposal, Video & Finalisasi"
-                title="Tenggat Pengumpulan Karya"
-                deadlineIso={settings.submission_deadline}
-                nowMs={nowMs}
-              />
-            </ul>
-          </section>
-        )}
       </section>
 
-      {/* Rejection Reason Alert (ditolak) */}
       {verificationStatus === 'ditolak' && (
         <section
           role="alert"
@@ -326,24 +317,15 @@ export function ParticipantDashboardPage() {
                 memperbaiki profil akan mengembalikan status Anda ke{' '}
                 <strong className="font-semibold text-white">Menunggu Verifikasi</strong>.
               </p>
-              <div className="mt-4 flex flex-wrap gap-2.5">
-                <a href="#documents-section" className={BTN_PRIMARY}>
-                  Unggah Ulang Dokumen
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </a>
-                <Link
-                  to="/profile"
-                  className={`inline-flex items-center gap-1.5 rounded-xl border border-rose-400/40 bg-well/60 px-3.5 py-2 text-sm font-semibold text-white transition hover:border-rose-300 ${FOCUS}`}
-                >
-                  Periksa Data Diri
-                </Link>
-              </div>
+              <Link to="/profile" className={`mt-4 ${BTN_PRIMARY}`}>
+                Perbaiki di Submission Personal
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
             </div>
           </div>
         </section>
       )}
 
-      {/* Async Error Banner */}
       {hasQueryError && (
         <section
           role="alert"
@@ -368,8 +350,7 @@ export function ParticipantDashboardPage() {
         </section>
       )}
 
-      {/* Initial Loading State */}
-      {isInitialLoading && (
+      {isInitialLoading ? (
         <div
           role="status"
           data-testid="dashboard-loading"
@@ -379,8 +360,64 @@ export function ParticipantDashboardPage() {
             className="h-4 w-4 shrink-0 text-ink-3 motion-safe:animate-spin"
             aria-hidden="true"
           />
-          Memuat ringkasan pendaftaran, tenggat waktu, dan status tim...
+          Memuat apa saja yang belum dikumpulkan...
         </div>
+      ) : (
+        <section
+          data-testid="todo-card"
+          aria-labelledby="todo-heading"
+          className={CARD}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-edge-soft px-5 py-4">
+            <div>
+              <h2 id="todo-heading" className="text-lg font-semibold text-white">
+                Yang belum dikumpulkan
+              </h2>
+              <p data-testid="todo-summary" className="mt-0.5 text-sm text-ink-3 tabular-nums">
+                {doneCount === allItems.length
+                  ? 'Semua berkas sudah dikumpulkan.'
+                  : `${doneCount} dari ${allItems.length} langkah selesai`}
+              </p>
+            </div>
+            <VerificationStatusChip
+              status={verificationStatus}
+              testId="verification-status-badge"
+            />
+          </div>
+
+          <div className="grid divide-y divide-edge-soft lg:grid-cols-3 lg:divide-x lg:divide-y-0">
+            {groups.map((group) => (
+              <TodoColumn key={group.key} group={group} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {settings && (
+        <section
+          aria-labelledby="timeline-heading"
+          className={`${CARD} p-6`}
+        >
+          <h2 id="timeline-heading" className={SECTION_HEADING}>
+            Timeline
+          </h2>
+          <ul className="mt-3 divide-y divide-edge-soft">
+            <DeadlineRow
+              testId="registration-countdown-card"
+              subtitle="Pendaftaran & Dokumen"
+              title="Tenggat Pendaftaran Peserta"
+              deadlineIso={settings.registration_deadline}
+              nowMs={nowMs}
+            />
+            <DeadlineRow
+              testId="submission-countdown-card"
+              subtitle="Proposal, Video & Finalisasi"
+              title="Tenggat Pengumpulan Karya"
+              deadlineIso={settings.submission_deadline}
+              nowMs={nowMs}
+            />
+          </ul>
+        </section>
       )}
 
       <section
@@ -397,270 +434,6 @@ export function ParticipantDashboardPage() {
             : 'Pengumuman panitia akan tampil di sini.'}
         </p>
       </section>
-
-      <div className="space-y-6">
-      {/* Dual Status Cards (Verification + Team) */}
-      <section aria-labelledby="readiness-heading" className="space-y-3">
-        <h2 id="readiness-heading" className={`px-1 ${SECTION_HEADING}`}>
-          Status Verifikasi &amp; Kesiapan Tim
-        </h2>
-
-        <div className="grid gap-4">
-          {/* Card 1: Participant Verification Status */}
-          <article
-            data-testid="verification-status-card"
-            className={`flex flex-col justify-between ${CARD} p-6`}
-          >
-            <div>
-              <div className="flex flex-wrap items-start justify-between gap-3 border-b border-edge pb-4">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-edge bg-well text-white">
-                    <FileCheck2 className="h-5 w-5" aria-hidden="true" />
-                  </div>
-                  <h3 className="text-base font-semibold text-white">
-                    Status Verifikasi Peserta
-                  </h3>
-                </div>
-
-                <span
-                  data-testid="verification-status-badge"
-                  className={`rounded-full border px-3 py-1 text-xs font-semibold ${verificationBadge.className}`}
-                >
-                  {verificationBadge.label}
-                </span>
-              </div>
-
-              <ul className="mt-4 space-y-3 text-sm">
-                <li className={`flex items-center justify-between gap-3 ${WELL} px-3.5 py-2.5`}>
-                  <span className="text-ink-2">Persetujuan Privasi UU PDP</span>
-                  <span className="inline-flex shrink-0 items-center gap-1.5 font-medium text-emerald-300">
-                    <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                    <span className="font-mono tabular-nums">
-                      v
-                      {user?.consent?.policy_version ??
-                        user?.current_policy_version ??
-                        '1.0'}
-                    </span>
-                  </span>
-                </li>
-
-                <li className={`flex items-center justify-between gap-3 ${WELL} px-3.5 py-2.5`}>
-                  <div className="min-w-0">
-                    <p className="text-ink-2">Data Diri Peserta (7 Field)</p>
-                    {profile?.institution && (
-                      <p className="mt-0.5 text-ink-3">
-                        {profile.full_name} · {profile.institution}
-                      </p>
-                    )}
-                  </div>
-                  {profile?.profile_complete ? (
-                    <span className="inline-flex shrink-0 items-center gap-1.5 font-medium text-emerald-300">
-                      <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                      Lengkap
-                    </span>
-                  ) : (
-                    <span className="inline-flex shrink-0 items-center gap-1.5 font-medium text-amber-300">
-                      <AlertTriangle className="h-4 w-4" aria-hidden="true" />
-                      Belum Lengkap
-                    </span>
-                  )}
-                </li>
-
-                <li className={`${WELL} px-3.5 py-3`}>
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="text-ink-2">Dokumen Identitas Wajib</span>
-                    <span className="shrink-0 font-medium text-ink-2 tabular-nums">
-                      {uploadedDocsCount}/3 terunggah
-                    </span>
-                  </div>
-                  <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-3">
-                    {[
-                      { key: 'ktp', label: 'Scan KTP', item: documents?.ktp },
-                      { key: 'ktm', label: 'KTM / KRSM', item: documents?.ktm },
-                      { key: 'twibbon', label: 'Twibbon', item: documents?.twibbon },
-                    ].map((doc) => (
-                      <StatusChip
-                        key={doc.key}
-                        label={doc.label}
-                        ready={Boolean(doc.item)}
-                      />
-                    ))}
-                  </div>
-                </li>
-              </ul>
-            </div>
-
-            <div className="mt-5 flex flex-wrap gap-2.5 pt-2">
-              {!profile?.profile_complete ? (
-                <Link to="/profile" className={BTN_PRIMARY}>
-                  Lengkapi Profil
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
-              ) : (
-                <a href="#documents-section" className={BTN_PRIMARY}>
-                  {documents?.documents_complete ? 'Kelola Dokumen' : 'Unggah Dokumen'}
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </a>
-              )}
-
-              <Link to="/profile" className={BTN_SECONDARY}>
-                Buka Profil
-              </Link>
-            </div>
-          </article>
-
-          {/* Card 2: Team & Submission Status */}
-          <article
-            data-testid="team-status-card"
-            className={`flex flex-col justify-between ${CARD} p-6`}
-          >
-            <div>
-              <div className="flex flex-wrap items-start justify-between gap-3 border-b border-edge pb-4">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-edge bg-well text-white">
-                    <Users className="h-5 w-5" aria-hidden="true" />
-                  </div>
-                  <h3 className="text-base font-semibold text-white">
-                    Status Tim &amp; Submission
-                  </h3>
-                </div>
-
-                {!team ? (
-                  <span
-                    data-testid="team-status-badge"
-                    className="rounded-full border border-edge bg-panel px-3 py-1 text-xs font-semibold text-ink-2"
-                  >
-                    Belum Bertim
-                  </span>
-                ) : team.status === 'final' ? (
-                  <span
-                    data-testid="team-status-badge"
-                    className="rounded-full border border-emerald-500/40 bg-emerald-950/50 px-3 py-1 text-xs font-semibold text-emerald-200"
-                  >
-                    Final (Terkunci)
-                  </span>
-                ) : (
-                  <span
-                    data-testid="team-status-badge"
-                    className="rounded-full border border-sky/40 bg-sky/10 px-3 py-1 text-xs font-semibold text-sky"
-                  >
-                    Draft
-                  </span>
-                )}
-              </div>
-
-              {!team ? (
-                <div className={`mt-4 ${WELL} p-4 text-sm text-ink-2`}>
-                  <p className="font-medium text-white">Anda belum tergabung dalam tim mana pun.</p>
-                  <p className="mt-1 leading-relaxed text-ink-3">
-                    Buat tim baru untuk menjadi Ketua Tim dan memperoleh kode undangan 8 karakter,
-                    atau gabung ke tim rekan Anda menggunakan kode tim yang sudah ada.
-                  </p>
-                </div>
-              ) : (
-                <div className="mt-4 space-y-3 text-sm">
-                  <div
-                    className={`flex flex-wrap items-center justify-between gap-2 ${WELL} px-3.5 py-2.5`}
-                  >
-                    <div>
-                      <p className="font-semibold text-white">{team.name}</p>
-                      <p className="mt-0.5 text-ink-3">
-                        Peran: {isTeamLeader ? 'Ketua Tim' : 'Anggota'} · Kode:{' '}
-                        <code className="rounded bg-field px-1.5 py-0.5 font-mono tracking-wider text-ink-2">
-                          {team.code}
-                        </code>
-                      </p>
-                    </div>
-                    <span className="font-medium text-ink-2 tabular-nums">
-                      {readyMembersCount}/{team.members.length} anggota lengkap
-                    </span>
-                  </div>
-
-                  <div className={`${WELL} px-3.5 py-3`}>
-                    <div className="flex items-center justify-between gap-3">
-                      <span className="text-ink-2">Komponen Karya Hackathon</span>
-                      <span className="shrink-0 text-ink-3">
-                        {team.status === 'final' ? 'Terkunci untuk penjurian' : 'Dapat diperbarui'}
-                      </span>
-                    </div>
-                    <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-3">
-                      {[
-                        {
-                          key: 'proposal',
-                          label: 'Proposal PDF',
-                          ready: Boolean(team.submission.proposal),
-                        },
-                        {
-                          key: 'video',
-                          label: 'Video MP4',
-                          ready: Boolean(team.submission.video),
-                        },
-                        {
-                          key: 'repo',
-                          label: 'Repo GitHub',
-                          ready: Boolean(team.submission.repo_url),
-                        },
-                      ].map((artifact) => (
-                        <StatusChip
-                          key={artifact.key}
-                          label={artifact.label}
-                          ready={artifact.ready}
-                        />
-                      ))}
-                    </div>
-                  </div>
-
-                  {team.status === 'draft' && team.finalize_missing.length > 0 && (
-                    <div
-                      data-testid="finalize-missing-list"
-                      className="rounded-xl border border-edge bg-well/70 px-3.5 py-3 text-ink-3"
-                    >
-                      <p className="font-medium text-ink-2">Syarat menuju Submit Final:</p>
-                      <ul className="mt-1.5 space-y-1">
-                        {team.finalize_missing.map((item) => (
-                          <li key={item} className="flex items-start gap-2">
-                            <Minus
-                              className="mt-1 h-3.5 w-3.5 shrink-0 text-amber-300"
-                              aria-hidden="true"
-                            />
-                            <span>{FINALIZE_MISSING_LABELS[item]}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-
-            <div className="mt-5 flex flex-wrap gap-2.5 pt-2">
-              <a href="#team-section" className={BTN_PRIMARY}>
-                {!team ? 'Buat atau Gabung Tim' : 'Kelola Tim & Karya'}
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </a>
-
-              {team && (
-                <a href="#video-section" className={BTN_SECONDARY}>
-                  Video Demo
-                </a>
-              )}
-            </div>
-          </article>
-        </div>
-      </section>
-
-          <div id="team-section" data-testid="team-section" className="scroll-mt-24">
-            <TeamSection />
-          </div>
-
-          <div id="documents-section" data-testid="documents-section" className="scroll-mt-24">
-            <DocumentsSection />
-          </div>
-
-          <div id="video-section" data-testid="video-section" className="scroll-mt-24">
-            <VideoSection />
-          </div>
-      </div>
     </div>
   )
 }

@@ -2,6 +2,7 @@
 
 import sqlite3
 import re
+from datetime import datetime, timezone
 from urllib.parse import quote, unquote
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, Header
@@ -22,8 +23,10 @@ from app.db.items import (
     write_item,
 )
 from app.db.settings_store import get_setting, is_past_deadline
+from app.db.signing import get_ca_cert_der, signature_status
 from app.dependencies import get_db, read_upload
 from app.db.views import item_meta, team_data
+from app.signing.verify import verify_pdf
 
 router = APIRouter(tags=["items"])
 
@@ -199,20 +202,10 @@ def _parse_range(header: str | None, size: int) -> tuple[int, int] | None:
     return (start, end) if 0 <= start <= end < size else None
 
 
-@router.get("/items/{item_id}")
-def open_item(
-    item_id: str,
-    request: Request,
-    download: bool = False,
-    current_user: CurrentUser = Depends(get_current_user),
-    db: sqlite3.Connection = Depends(get_db),
-    settings: Settings = Depends(get_settings),
-) -> Response:
-    # Item yang tidak ada dan yang tidak boleh dibuka sama-sama dijawab 404.
-    item = get_item(db, item_id)
-    if item is None or item["shredded_at"] is not None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND)
-
+def can_open_item(
+    db: sqlite3.Connection, current_user: CurrentUser, item: sqlite3.Row
+) -> tuple[bool, bool]:
+    """(boleh dibuka, milik sendiri atau tim sendiri). Dipakai isi item dan status tanda tangannya."""
     is_mine = item["owner_user_id"] == current_user.id
     if item["owner_team_id"] is not None:
         is_mine = (
@@ -232,6 +225,23 @@ def open_item(
             ).fetchone()
             is not None
         )
+    return can_open, is_mine
+
+
+@router.get("/items/{item_id}")
+def open_item(
+    item_id: str,
+    request: Request,
+    download: bool = False,
+    current_user: CurrentUser = Depends(get_current_user),
+    db: sqlite3.Connection = Depends(get_db),
+    settings: Settings = Depends(get_settings),
+) -> Response:
+    # Item yang tidak ada dan yang tidak boleh dibuka sama-sama dijawab 404.
+    item = get_item(db, item_id)
+    if item is None or item["shredded_at"] is not None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND)
+    can_open, is_mine = can_open_item(db, current_user, item)
     if not can_open:
         raise HTTPException(status.HTTP_404_NOT_FOUND)
 
@@ -271,3 +281,38 @@ def open_item(
             headers=headers,
         )
     return Response(data, media_type=item["content_type"], headers=headers)
+
+
+@router.get("/items/{item_id}/signature")
+def item_signature(
+    item_id: str,
+    response: Response,
+    current_user: CurrentUser = Depends(get_current_user),
+    db: sqlite3.Connection = Depends(get_db),
+    settings: Settings = Depends(get_settings),
+) -> dict:
+    """Status tanda tangan PDF, dengan aturan akses yang sama dengan `open_item`."""
+    no_store = {"Cache-Control": "no-store"}
+    item = get_item(db, item_id)
+    if item is None or item["shredded_at"] is not None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, headers=no_store)
+    can_open, is_mine = can_open_item(db, current_user, item)
+    if not can_open:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, headers=no_store)
+    if item["content_type"] != "application/pdf":
+        raise HTTPException(
+            409, {"code": "not_pdf", "message": "Item ini bukan PDF"}, headers=no_store
+        )
+    if not is_mine:
+        log_action(
+            db,
+            actor_id=current_user.id,
+            action=f"verify_signature:{item['field']}",
+            item_id=item_id,
+            subject_user_id=item["owner_user_id"],
+        )
+
+    data = read_file(db, item_id, settings.storage_dir_abs)
+    result = verify_pdf(data, ca_cert_der=get_ca_cert_der(db), now=datetime.now(timezone.utc))
+    response.headers.update(no_store)
+    return signature_status(db, result, item=item)

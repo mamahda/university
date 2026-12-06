@@ -710,13 +710,13 @@ export function DocumentsSection() {
             server memverifikasi HMAC dan kesamaan ketiga dekripsi penuh sebelum mengirim blob.
           </span>
         </div>
-        <a
-          href="#team-section"
+        <Link
+          to="/team"
           className="inline-flex items-center gap-1 font-medium text-ink-2 transition hover:text-white"
         >
-          Lanjut ke Team Workspace
+          Lanjut ke Tim
           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-        </a>
+        </Link>
       </footer>
 
       {/* Inline Blob Preview Modal */}

@@ -25,7 +25,11 @@ import { RegisterPage } from './pages/auth/RegisterPage'
 import { LandingPage } from './pages/LandingPage'
 import { ParticipantDashboardPage } from './pages/participant/ParticipantDashboardPage'
 import { ProfilePage } from './pages/participant/ProfilePage'
+import { TeamPage } from './pages/participant/TeamPage'
+import { TeamSubmissionPage } from './pages/participant/TeamSubmissionPage'
 import { EncryptionInspectorPage } from './pages/participant/EncryptionInspectorPage'
+import { SharingPage } from './pages/sharing/SharingPage'
+import { VerifyPdfPage } from './pages/signing/VerifyPdfPage'
 
 export function AppRoutes() {
   return (
@@ -52,18 +56,20 @@ export function AppRoutes() {
             <Route element={<ConsentGuard />}>
               <Route path="/dashboard" element={<ParticipantDashboardPage />} />
               <Route path="/profile" element={<ProfilePage />} />
-              {/* Documents, team and video now live on the dashboard itself.
-                  The old routes stay as redirects so saved links keep working. */}
-              <Route path="/documents" element={<Navigate to="/dashboard" replace />} />
-              <Route path="/team" element={<Navigate to="/dashboard" replace />} />
-              <Route path="/video" element={<Navigate to="/dashboard" replace />} />
+              <Route path="/team" element={<TeamPage />} />
+              <Route path="/team/submission" element={<TeamSubmissionPage />} />
+              <Route path="/sharing" element={<SharingPage />} />
+              {/* Old routes stay as redirects so saved links keep working. */}
+              <Route path="/documents" element={<Navigate to="/profile" replace />} />
+              <Route path="/video" element={<Navigate to="/team/submission" replace />} />
             </Route>
           </Route>
 
-          {/* Shared Encryption Inspector (all authenticated roles; peserta gated by ConsentGuard) */}
+          {/* Shared pages (all authenticated roles; peserta gated by ConsentGuard) */}
           <Route element={<RoleGuard allowedRoles={['peserta', 'juri', 'superadmin']} />}>
             <Route element={<ConsentGuard />}>
               <Route path="/encryption-inspector" element={<EncryptionInspectorPage />} />
+              <Route path="/verify-pdf" element={<VerifyPdfPage />} />
             </Route>
           </Route>
 

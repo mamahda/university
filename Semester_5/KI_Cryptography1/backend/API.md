@@ -58,7 +58,7 @@ Field profil: `full_name, nim, study_program, institution, birth_date, domicile,
 | POST | `/api/teams/me/finalize` | Ketua; `{confirm: true}` → `{team}` final |
 | GET | `/api/items/{item_id}` | Sesuai hak akses; isi item; `?download=1` untuk attachment |
 
-`Team`: `id, name, code, status, leader_id, created_at, finalized_at, members, submission, finalize_missing`. Anggota memuat nama, status ketua, kelengkapan profil dan dokumen. Submission memuat metadata proposal/video dan URL repo.
+`Team`: `id, name, code, status, leader_id, created_at, finalized_at, members, submission, finalize_missing`. Anggota memuat nama, status ketua, status verifikasi (`verification_status`), serta kelengkapan profil dan dokumen. Submission memuat metadata proposal/video dan URL repo.
 
 Tim final terkunci. Finalisasi membutuhkan profil, dokumen, dan karya lengkap; verifikasi terverifikasi tidak disyaratkan. Buat/gabung tim memakai tenggat pendaftaran, karya/finalisasi memakai tenggat pengumpulan. Respons file memakai `Cache-Control: no-store` dan `X-Content-Type-Options: nosniff`.
 

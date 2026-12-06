@@ -63,3 +63,40 @@ class CryptoService:
     def email_index(self, email: str) -> bytes:
         """Blind index email (sudah dinormalisasi: strip + lowercase)."""
         return self._keyring.blind_index(email.strip().lower())
+
+    def wrap_secret(self, secret: bytes, *, context: str) -> tuple[bytes, bytes, bytes, int]:
+        """Kembalikan nonce, rahasia terbungkus, tag, dan versi KEK."""
+        version = self.key_version
+        nonce, wrapped, tag = envelope.wrap_keys(
+            self._keyring.kek(version), secret, envelope.build_aad(context, "secret", version)
+        )
+        return nonce, wrapped, tag, version
+
+    def unwrap_secret(
+        self,
+        wrap_nonce: bytes,
+        wrapped: bytes,
+        wrap_tag: bytes,
+        *,
+        context: str,
+        key_version: int,
+    ) -> bytes:
+        return envelope.unwrap_keys(
+            self._keyring.kek(key_version),
+            wrap_nonce,
+            wrapped,
+            wrap_tag,
+            envelope.build_aad(context, "secret", key_version),
+        )
+
+    def unwrap_aes_keys_for_sharing(self, sealed: SealedCiphertext, *, context: str) -> bytes:
+        """Internal key transport: unwrap AES/HMAC keys without decrypting data."""
+        if sealed.cipher != "aes":
+            raise KeyConfigError("Hanya kunci AES yang dapat dibagikan")
+        return envelope.unwrap_keys(
+            self._keyring.kek(sealed.key_version),
+            sealed.wrap_nonce,
+            sealed.wrapped_keys,
+            sealed.wrap_tag,
+            envelope.build_aad(context, "aes", sealed.key_version),
+        )

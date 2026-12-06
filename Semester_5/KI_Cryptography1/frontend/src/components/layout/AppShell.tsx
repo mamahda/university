@@ -2,18 +2,21 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import {
   FileCheck2,
+  FileSignature,
+  FileText,
   Gauge,
   Gavel,
   Home,
   LogOut,
+  Menu,
   ScrollText,
+  Send,
+  Share2,
   ShieldCheck,
   SlidersHorizontal,
-  User,
   Users,
 } from 'lucide-react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import markUrl from '@/assets/brand/schematics-mark.svg'
 import saturnusUrl from '@/assets/brand/saturnus.svg'
 import { apiClient, type Me, type UserRole } from '@/api'
 import {
@@ -37,12 +40,17 @@ interface NavItem {
 
 const NAV_BY_ROLE: Record<UserRole, NavItem[]> = {
   peserta: [
-    { to: '/dashboard', label: 'Home', Icon: Home },
-    { to: '/profile', label: 'Profil Saya', Icon: User },
+    { to: '/dashboard', label: 'Dashboard', Icon: Home },
+    { to: '/team', label: 'Tim', Icon: Users, end: true },
+    { to: '/profile', label: 'Submission Personal', Icon: FileText },
+    { to: '/team/submission', label: 'Submission Tim', Icon: Send },
+    { to: '/sharing', label: 'Berbagi Data', Icon: Share2 },
+    { to: '/verify-pdf', label: 'Verifikasi PDF', Icon: FileSignature },
     { to: '/encryption-inspector', label: 'Encryption Inspector', Icon: ShieldCheck },
   ],
   juri: [
     { to: '/juri/teams', label: 'Home', Icon: Home, end: true },
+    { to: '/verify-pdf', label: 'Verifikasi PDF', Icon: FileSignature },
     { to: '/encryption-inspector', label: 'Encryption Inspector', Icon: ShieldCheck },
   ],
   superadmin: [
@@ -52,6 +60,7 @@ const NAV_BY_ROLE: Record<UserRole, NavItem[]> = {
     { to: '/admin/settings', label: 'Pengaturan', Icon: SlidersHorizontal },
     { to: '/admin/audit-logs', label: 'Audit Log', Icon: ScrollText },
     { to: '/admin/benchmarks', label: 'Benchmarks', Icon: Gauge },
+    { to: '/verify-pdf', label: 'Verifikasi PDF', Icon: FileSignature },
     { to: '/encryption-inspector', label: 'Encryption Inspector', Icon: ShieldCheck },
   ],
 }
@@ -87,13 +96,14 @@ function initialsOf(fullName: string | null, email: string): string {
   return (letters.join('') || source[0] || '?').toUpperCase()
 }
 
-function SideNavLink({ item }: { item: NavItem }) {
+function SideNavLink({ item, onNavigate }: { item: NavItem; onNavigate: () => void }) {
   const { to, label, Icon, end } = item
 
   return (
     <NavLink
       to={to}
       end={end}
+      onClick={onNavigate}
       className={({ isActive }) =>
         `flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold whitespace-nowrap transition ${FOCUS} ${
           isActive ? 'bg-white/10 text-white' : 'text-ink-2 hover:bg-white/5 hover:text-white'
@@ -106,26 +116,51 @@ function SideNavLink({ item }: { item: NavItem }) {
   )
 }
 
-/** The account card on the left: who is signed in, and where they can go. */
+/**
+ * The account card on the left: who is signed in, and where they can go. Below `lg` the
+ * links fold behind a Menu button so they do not push every page down.
+ */
 function Sidebar({ user, items }: { user: Me; items: NavItem[] }) {
+  const menuOpen = useUiStore((state) => state.sidebarOpen)
+  const toggleMenu = useUiStore((state) => state.toggleSidebar)
+  const setMenuOpen = useUiStore((state) => state.setSidebarOpen)
+
   return (
     <aside className="lg:sticky lg:top-6 lg:w-[17rem] lg:shrink-0">
-      <div className="rounded-2xl border border-edge bg-panel p-5 lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto">
-        <p className="truncate text-center font-display text-lg font-semibold text-ink">
-          {user.full_name ?? user.email}
-        </p>
-        <p className="mt-0.5 text-center text-xs text-ink-3">{ROLE_LABELS[user.role]}</p>
+      <div className="rounded-2xl border border-edge bg-panel p-4 lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto lg:p-5">
+        <div className="flex items-center justify-between gap-3 lg:block">
+          <div className="min-w-0 lg:text-center">
+            <p className="truncate font-display text-lg font-semibold text-ink">
+              {user.full_name ?? user.email}
+            </p>
+            <p className="mt-0.5 text-xs text-ink-3">{ROLE_LABELS[user.role]}</p>
+          </div>
+          <button
+            type="button"
+            onClick={toggleMenu}
+            aria-expanded={menuOpen}
+            aria-controls="side-nav"
+            className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl border border-edge px-3.5 text-sm font-semibold text-ink transition hover:bg-white/5 lg:hidden ${FOCUS}`}
+          >
+            <Menu className="h-5 w-5" aria-hidden="true" />
+            Menu
+          </button>
+        </div>
 
         <div
           aria-hidden="true"
-          className="mx-auto mt-5 flex aspect-square w-24 items-center justify-center rounded-full bg-sky font-display text-3xl font-bold text-night lg:w-28"
+          className="mx-auto mt-5 hidden aspect-square w-28 items-center justify-center rounded-full bg-sky font-display text-3xl font-bold text-night lg:flex"
         >
           {initialsOf(user.full_name, user.email)}
         </div>
 
-        <nav aria-label="Navigasi utama" className="mt-6 flex flex-col gap-1">
+        <nav
+          id="side-nav"
+          aria-label="Navigasi utama"
+          className={`mt-4 flex-col gap-1 lg:mt-6 lg:flex ${menuOpen ? 'flex' : 'hidden'}`}
+        >
           {items.map((item) => (
-            <SideNavLink key={item.to} item={item} />
+            <SideNavLink key={item.to} item={item} onNavigate={() => setMenuOpen(false)} />
           ))}
         </nav>
       </div>
@@ -166,7 +201,7 @@ function TopBar() {
     >
       <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-3 px-4 lg:px-[90px]">
         <NavLink to="/" className={`${FOCUS} flex items-center gap-2.5 rounded-lg`}>
-          <img src={markUrl} alt="" className="h-8 w-auto" />
+          <img src="/favicon.png" alt="" className="h-8 w-auto" />
           <span className="font-display text-lg font-semibold text-white">
             Schematics NIC 2026
           </span>
@@ -206,8 +241,9 @@ function TopBar() {
 }
 
 /**
- * The signed-in screens' ground stays flat; Saturnus in the top corner is its
- * one piece of decoration.
+ * The signed-in screens' ground stays flat; Saturnus in the bottom corner is its
+ * one piece of decoration, shown only on wide screens where it sits clear of the
+ * page titles and status badges.
  */
 function DashboardBackdrop() {
   return (
@@ -215,7 +251,7 @@ function DashboardBackdrop() {
       <img
         src={saturnusUrl}
         alt=""
-        className="absolute top-24 right-0 hidden w-48 max-w-none sm:block xl:w-60"
+        className="absolute right-0 bottom-0 hidden w-48 max-w-none lg:block xl:w-60"
       />
     </div>
   )

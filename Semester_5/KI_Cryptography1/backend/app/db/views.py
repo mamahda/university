@@ -93,6 +93,7 @@ def team_data(db: sqlite3.Connection, team: sqlite3.Row) -> dict:
                 "full_name": profile["full_name"],
                 "is_leader": row["user_id"] == team["leader_id"],
                 "profile_complete": profile["profile_complete"],
+                "verification_status": profile["verification_status"],
                 "documents_complete": documents_data(db, row["user_id"])[
                     "documents_complete"
                 ],
@@ -106,6 +107,18 @@ def team_data(db: sqlite3.Connection, team: sqlite3.Row) -> dict:
     }
     submission["repo_url"] = read_item(db, owner_team_id=team["id"], field="repo_url")
     missing = [field for field, value in submission.items() if not value]
+    # Catatan DB cukup (3.12): hanya ditulis setelah verify_pdf lolos, dan item bersifat immutable.
+    submission["proposal_signed"] = (
+        submission["proposal"] is not None
+        and db.execute(
+            "SELECT 1 FROM document_signatures s JOIN signing_certificates c ON c.id = s.certificate_id "
+            "WHERE s.item_id = ? AND s.signer_user_id = ? AND c.revoked_at IS NULL",
+            (submission["proposal"]["item_id"], team["leader_id"]),
+        ).fetchone()
+        is not None
+    )
+    if submission["proposal"] is not None and not submission["proposal_signed"]:
+        missing.append("proposal_unsigned")
     if len(members) < int(get_setting(db, "min_team_size")):
         missing.append("min_members")
     if any(

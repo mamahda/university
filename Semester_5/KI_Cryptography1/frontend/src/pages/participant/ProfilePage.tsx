@@ -36,6 +36,7 @@ import {
 } from '@/lib/profileValidation'
 import { useAuthStore } from '@/stores/authStore'
 import { PAGE_TITLE } from '@/components/ui/tokens'
+import { DocumentsSection } from '@/pages/participant/sections/DocumentsSection'
 
 const VERIFICATION_BADGE_STYLES: Record<
   VerificationStatus,
@@ -313,13 +314,13 @@ function ProfileFormCard({ profile, registrationDeadlineIso }: ProfileFormCardPr
               <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" aria-hidden="true" />
               <span>{saveSuccessMessage}</span>
             </div>
-            <Link
-              to="/documents"
+            <a
+              href="#documents-section"
               className="inline-flex items-center gap-1 rounded-xl border border-emerald-400/40 bg-well px-3 py-1.5 text-xs font-semibold text-white transition hover:border-emerald-300"
             >
               Lanjut ke Dokumen
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </Link>
+            </a>
           </div>
         )}
 
@@ -636,18 +637,19 @@ export function ProfilePage() {
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             Kembali ke Dashboard
           </Link>
-          <h1 className={PAGE_TITLE}>
-            Encrypted Personal Profile
-          </h1>
+          <h1 className={PAGE_TITLE}>Submission Personal</h1>
+          <p className="mt-1.5 text-sm text-ink-2">
+            Data diri dan tiga dokumen identitas yang diperiksa panitia untuk verifikasi.
+          </p>
         </div>
 
-        <Link
-          to="/documents"
+        <a
+          href="#documents-section"
           className="inline-flex items-center gap-1.5 rounded-xl border border-edge bg-well px-3.5 py-2 text-xs font-medium text-ink-2 transition hover:border-sky/70 hover:text-white"
         >
           Kelola Dokumen Identitas
           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-        </Link>
+        </a>
       </header>
 
       {profileQuery.isLoading && (
@@ -691,6 +693,10 @@ export function ProfilePage() {
           registrationDeadlineIso={settingsQuery.data?.registration_deadline ?? null}
         />
       )}
+
+      <div id="documents-section" data-testid="documents-section" className="scroll-mt-24">
+        <DocumentsSection />
+      </div>
     </div>
   )
 }

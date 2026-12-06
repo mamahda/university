@@ -298,7 +298,7 @@ export function EncryptionInspectorPage() {
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-ink-3" aria-hidden="true" />
             <span>
               Belum ada item terenkripsi. Unggah dokumen identitas di Document Manager atau
-              karya tim di Team Workspace, lalu kembali ke halaman ini untuk memeriksa
+              karya tim di halaman Submission Tim, lalu kembali ke halaman ini untuk memeriksa
               proteksinya.
             </span>
           </div>

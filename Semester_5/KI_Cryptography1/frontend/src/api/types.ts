@@ -20,8 +20,6 @@ export const VERIFICATION_STATUSES = [
 ] as const
 export type VerificationStatus = (typeof VERIFICATION_STATUSES)[number]
 
-export type AdminVerificationDecision = 'terverifikasi' | 'ditolak'
-
 export const TEAM_STATUSES = ['draft', 'final'] as const
 export type TeamStatus = (typeof TEAM_STATUSES)[number]
 
@@ -49,6 +47,10 @@ export const AUDIT_ACTIONS = [
   'update_settings',
   'integrity_failure',
   'login_failed',
+  'signing_key_registered',
+  'signing_key_revoked',
+  'sign_proposal',
+  'verify_signature',
 ] as const
 export type AuditAction = (typeof AUDIT_ACTIONS)[number]
 
@@ -58,6 +60,7 @@ export const FINALIZE_MISSING_ITEMS = [
   'repo_url',
   'min_members',
   'members_incomplete',
+  'proposal_unsigned',
 ] as const
 export type FinalizeMissingItem = FinalizeMissingReason
 
@@ -108,6 +111,7 @@ export interface TeamMember {
   full_name: string | null
   is_leader: boolean
   profile_complete: boolean
+  verification_status: VerificationStatus
   documents_complete: boolean
 }
 
@@ -115,6 +119,7 @@ export interface TeamSubmission {
   proposal: ItemMeta | null
   video: ItemMeta | null
   repo_url: string | null
+  proposal_signed?: boolean
 }
 
 export interface Team {

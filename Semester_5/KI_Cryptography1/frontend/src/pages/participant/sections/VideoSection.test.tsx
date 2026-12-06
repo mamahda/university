@@ -51,10 +51,10 @@ function signInAs(email: string) {
 }
 
 function renderVideoPage() {
-  return renderWithProviders(<AppRoutes />, { routerProps: { initialEntries: ['/dashboard'] } })
+  return renderWithProviders(<AppRoutes />, { routerProps: { initialEntries: ['/team/submission'] } })
 }
 
-describe('Video Demo Upload & Player', () => {
+describe('Video demo on Submission Tim', () => {
   beforeEach(() => {
     useAuthStore.getState().clearSession()
   })
@@ -63,7 +63,7 @@ describe('Video Demo Upload & Player', () => {
     signInAs('terverifikasi@mahasiswa.ac.id')
     renderVideoPage()
 
-    expect(await screen.findByTestId('video-empty-state')).toBeInTheDocument()
+    expect(await screen.findByTestId('team-submission-empty')).toBeInTheDocument()
     expect(screen.queryByTestId('file-input-video')).not.toBeInTheDocument()
   })
 

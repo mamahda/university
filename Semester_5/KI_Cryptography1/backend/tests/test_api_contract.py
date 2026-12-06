@@ -7,6 +7,8 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
+from signing_helpers import make_pdf, sign_team_proposal
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 
@@ -137,7 +139,7 @@ def test_prd_and_frontend_endpoint_registry(client):
 
 
 def test_participant_flow_and_assigned_judge_access(client):
-    register_complete(client, "leader@example.com")
+    leader = register_complete(client, "leader@example.com")
     response = client.post(
         "/api/teams", json={"name": "Tim Dummy"}, headers=headers(client)
     )
@@ -150,7 +152,7 @@ def test_participant_flow_and_assigned_judge_access(client):
     assert response.status_code == 200, response.text
     login(client, "leader@example.com")
     for kind, filename, data in [
-        ("proposal", "proposal.pdf", b"%PDF-1.4\ndummy"),
+        ("proposal", "proposal.pdf", make_pdf(text="Proposal Tim Dummy")),
         ("video", "video.mp4", b"\x00\x00\x00\x18ftypmp42dummy"),
     ]:
         response = client.post(
@@ -165,10 +167,26 @@ def test_participant_flow_and_assigned_judge_access(client):
         headers=headers(client),
     )
     assert response.status_code == 200, response.text
+    # Submit final wajib proposal bertanda tangan ketua yang sudah diverifikasi (Assignment 3).
+    response = client.post(
+        "/api/teams/me/finalize", json={"confirm": True}, headers=headers(client)
+    )
+    assert response.status_code == 409
+    assert "proposal_unsigned" in response.json()["error"]["details"]["missing"]
+    login(client, "admin@example.com")
+    response = client.patch(
+        f"/api/admin/participants/{leader['id']}",
+        json={"verification_status": "terverifikasi"},
+        headers=headers(client),
+    )
+    assert response.status_code == 200, response.text
+    login(client, "leader@example.com")
+    sign_team_proposal(client, leader["id"])
     response = client.post(
         "/api/teams/me/finalize", json={"confirm": True}, headers=headers(client)
     )
     assert response.status_code == 200, response.text
+    assert response.json()["team"]["submission"]["proposal_signed"] is True
     proposal_id = response.json()["team"]["submission"]["proposal"]["item_id"]
     personal_document = client.get("/api/documents").json()["ktp"]["item_id"]
     response = client.put(
@@ -291,7 +309,7 @@ def test_existing_database_migrates_without_data_loss(tmp_path):
     migrate_db(database_path)
     migrate_db(database_path)
     with closing(connect_db(database_path)) as db:
-        assert db.execute("PRAGMA user_version").fetchone()[0] == 3
+        assert db.execute("PRAGMA user_version").fetchone()[0] == 4
         assert (
             db.execute("SELECT size_bytes FROM items WHERE id = 'old-item'").fetchone()[
                 0

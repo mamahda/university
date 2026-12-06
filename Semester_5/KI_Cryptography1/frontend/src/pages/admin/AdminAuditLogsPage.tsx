@@ -26,6 +26,10 @@ const ACTION_LABELS: Record<AuditAction, string> = {
   update_settings: 'Mengubah pengaturan',
   integrity_failure: 'Kegagalan integritas ciphertext',
   login_failed: 'Login gagal',
+  signing_key_registered: 'Mendaftarkan kunci tanda tangan',
+  signing_key_revoked: 'Mencabut kunci tanda tangan',
+  sign_proposal: 'Menandatangani proposal',
+  verify_signature: 'Memeriksa tanda tangan dokumen',
 }
 
 /**
@@ -213,7 +217,8 @@ export function AdminAuditLogsPage() {
         {rows.length > 0 ? (
           <>
             <div className={`mt-3 ${WELL} overflow-x-auto`}>
-              <table data-testid="audit-logs-table" className="w-full border-collapse">
+              {/* A floor width keeps rows short on a phone; the well scrolls sideways instead. */}
+              <table data-testid="audit-logs-table" className="w-full min-w-[44rem] border-collapse">
                 <caption className="sr-only">
                   Entri audit log terbaru lebih dahulu, beserta aktor, aksi, dan objeknya
                 </caption>

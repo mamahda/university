@@ -210,11 +210,6 @@ export function VideoSection() {
 
   return (
     <div data-testid="video-page" className="space-y-6">
-      <header className="px-1">
-        <h2 className="mt-2.5 text-xl font-bold tracking-tight text-white">
-          Video Demo Upload &amp; Player
-        </h2>
-      </header>
 
       {teamQuery.isError && (
         <div
@@ -240,7 +235,7 @@ export function VideoSection() {
               </p>
               <p className="mt-1 text-ink-3">
                 Video demo adalah karya tim, bukan perorangan. Buat atau gabung tim terlebih
-                dahulu di Team Workspace, lalu Ketua Tim dapat mengunggah video di halaman ini.
+                dahulu di halaman Tim, lalu Ketua Tim dapat mengunggah video di halaman ini.
               </p>
             </div>
           </div>
@@ -258,7 +253,7 @@ export function VideoSection() {
               </div>
               <div>
                 <h2 id="video-upload-heading" className="text-base font-semibold text-white">
-                  Video Demo Tim {team.name}
+                  Video Demo
                 </h2>
                 <p className="text-sm text-ink-3">
                   Format MP4, ukuran maksimal {formatBytes(maxBytes)}

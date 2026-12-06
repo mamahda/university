@@ -1,7 +1,7 @@
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
-import DemoOne from '@/components/ui/demo'
+import ModernLoginSignup from '@/components/ui/modern-login-signup'
 import { setMockPolicyVersion } from '../../mocks/handlers'
 import { AppRoutes } from '../../router'
 import { useAuthStore } from '../../stores/authStore'
@@ -115,7 +115,7 @@ describe('Authentication, Explicit Privacy Consent & Route Guards', () => {
     await user.click(submitConsentBtn)
 
     await waitFor(() => {
-      expect(screen.getByRole('heading', { name: /^Ruang Peserta$/ })).toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: /^Dashboard$/ })).toBeInTheDocument()
     })
   })
 
@@ -170,7 +170,7 @@ describe('Authentication, Explicit Privacy Consent & Route Guards', () => {
     )
 
     await waitFor(() => {
-      expect(screen.getByRole('heading', { name: /^Ruang Peserta$/ })).toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: /^Dashboard$/ })).toBeInTheDocument()
     })
   })
 
@@ -209,11 +209,11 @@ describe('Authentication, Explicit Privacy Consent & Route Guards', () => {
     expect(useAuthStore.getState().user).toBeNull()
   })
 
-  it('renders standalone shadcn ModernLoginSignup via DemoOne and toggles login/register modes', async () => {
+  it('renders standalone ModernLoginSignup and toggles login/register modes', async () => {
     const user = userEvent.setup()
     useAuthStore.getState().clearSession()
 
-    renderWithProviders(<DemoOne />)
+    renderWithProviders(<ModernLoginSignup />)
 
     expect(
       screen.getByRole('heading', { name: /^LOGIN$/i }),

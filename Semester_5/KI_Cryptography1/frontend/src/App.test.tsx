@@ -67,6 +67,6 @@ describe('Application Shell & Core Routing', () => {
       expect(screen.queryByTestId('dashboard-loading')).not.toBeInTheDocument()
     })
     expect(screen.getByRole('status')).toHaveTextContent('Session hydrated')
-    expect(screen.getByTestId('verification-status-card')).toBeInTheDocument()
+    expect(screen.getByTestId('todo-card')).toBeInTheDocument()
   })
 })

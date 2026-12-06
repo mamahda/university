@@ -25,14 +25,8 @@
 
   --color-sky: #53d2f8;
   --color-sky-soft: #c6edfe;
-  --color-amber: #f8b400;
 
-  /*
-   * The portal sets its forms and document lists on a white sheet over the
-   * space ground, with this one ink on it. Both are read from the Schematics
-   * 2026 Figma (System/Typo/Secondary Main).
-   */
-  --color-sheet: #ffffff;
+  /* Ink on the sky buttons, from the Schematics 2026 Figma (System/Typo/Secondary Main). */
   --color-night: #000219;
 }
 

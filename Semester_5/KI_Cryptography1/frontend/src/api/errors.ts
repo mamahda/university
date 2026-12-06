@@ -27,6 +27,27 @@ export const SERVER_API_ERROR_CODES = [
   'deadline_passed',
   'policy_outdated',
   'finalize_requirements',
+  // 409 (sharing)
+  'key_required',
+  'aes_unavailable',
+  'sharing_wrap_failed',
+  'already_decided',
+  // 400/409/422 (signing)
+  'challenge_invalid',
+  'invalid_public_key',
+  'pop_invalid',
+  'pdf_invalid',
+  'pdf_encrypted',
+  'session_invalid',
+  'signature_invalid',
+  'signed_pdf_invalid',
+  'verification_required',
+  'key_exists',
+  'profile_incomplete',
+  'proposal_missing',
+  'proposal_changed',
+  'already_signed',
+  'not_pdf',
   // 413
   'too_large',
   // 415
@@ -38,16 +59,12 @@ export const SERVER_API_ERROR_CODES = [
   'internal_error',
 ] as const
 
-export type ServerApiErrorCode = (typeof SERVER_API_ERROR_CODES)[number]
-
 export const CLIENT_TRANSPORT_ERROR_CODES = [
   'network_error',
   'parse_error',
   'aborted',
   'unknown_error',
 ] as const
-
-export type ClientTransportErrorCode = (typeof CLIENT_TRANSPORT_ERROR_CODES)[number]
 
 export const API_ERROR_CODES = [
   ...SERVER_API_ERROR_CODES,
@@ -62,21 +79,12 @@ export type FinalizeMissingReason =
   | 'repo_url'
   | 'min_members'
   | 'members_incomplete'
+  | 'proposal_unsigned'
 
 export interface ApiErrorDetails {
   fields?: Record<string, string>
   missing?: FinalizeMissingReason[]
   [key: string]: unknown
-}
-
-export interface ApiErrorPayload {
-  code: ApiErrorCode
-  message: string
-  details?: ApiErrorDetails | null
-}
-
-export interface ApiErrorEnvelope {
-  error: ApiErrorPayload
 }
 
 export class ApiClientError extends Error {

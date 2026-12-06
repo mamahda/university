@@ -17,8 +17,8 @@ test.describe('Phase 2 Encrypted Profile & Document Manager E2E', () => {
 
     await expect(page).toHaveURL('/dashboard')
 
-    // 1. Navigate to /profile and trigger re-verification confirmation prompt
-    await page.getByRole('link', { name: 'Profile', exact: true }).click()
+    // 1. Open Submission Personal (/profile) and trigger re-verification confirmation prompt
+    await page.getByRole('link', { name: 'Submission Personal', exact: true }).click()
     await expect(page).toHaveURL('/profile')
     await expect(page.getByTestId('profile-verification-badge')).toHaveText('Terverifikasi')
 
@@ -34,9 +34,7 @@ test.describe('Phase 2 Encrypted Profile & Document Manager E2E', () => {
       'Menunggu Verifikasi',
     )
 
-    // 2. Navigate to /documents, replace KTM with raw XHR PDF upload, preview inline, and download
-    await page.getByRole('link', { name: 'Documents', exact: true }).click()
-    await expect(page).toHaveURL('/documents')
+    // 2. On the same page, replace KTM with raw XHR PDF upload, preview inline, and download
 
     await page.getByTestId('file-input-ktm').setInputFiles({
       name: 'ktm-baru-itb.pdf',
