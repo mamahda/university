@@ -1,0 +1,20 @@
+{
+  "palettes": [
+    "white-signal-red"
+  ],
+  "types": [
+    "fraunces"
+  ],
+  "dealt": [
+    "fraunces",
+    "familjen",
+    "archivo"
+  ],
+  "moments": [
+    {
+      "id": "word-highlight",
+      "at": "2026-12-10T11:23:03.514Z",
+      "seed": "9c2c20eb"
+    }
+  ]
+}
