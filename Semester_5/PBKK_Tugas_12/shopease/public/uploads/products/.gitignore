@@ -1,0 +1,5 @@
+# Unggahan dari aplikasi tidak disimpan di repo; hanya gambar contoh data awal.
+*
+!.gitignore
+!.htaccess
+!contoh-*.jpg
