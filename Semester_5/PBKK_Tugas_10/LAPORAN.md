@@ -1,7 +1,8 @@
 # ShopEase!: Praktikum RCV (Tugas 10 PBKK)
 
-Nama: …
-NRP: …
+Nama: Gilbran Mahdavikia Raja  
+NRP: 5025241134  
+Kelas: PBKK C
 
 ## ShopEase!
 
