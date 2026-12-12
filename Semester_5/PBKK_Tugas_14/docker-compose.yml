@@ -1,0 +1,27 @@
+services:
+  web:
+    build: .
+    ports:
+      - "8014:80"
+    volumes:
+      - ./tiketin:/var/www/html
+    environment:
+      CI_ENVIRONMENT: development
+      DB_HOST: db
+      DB_USER: tiketin
+      DB_PASS: tiketin
+    depends_on:
+      - db
+  db:
+    image: mariadb:10
+    environment:
+      MARIADB_ROOT_PASSWORD: root
+      MARIADB_USER: tiketin
+      MARIADB_PASSWORD: tiketin
+    volumes:
+      - ./docker/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - dbdata:/var/lib/mysql
+    ports:
+      - "3308:3306"
+volumes:
+  dbdata:
