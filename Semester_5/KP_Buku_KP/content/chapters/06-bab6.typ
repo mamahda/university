@@ -37,7 +37,7 @@ _feature test_ yang menguji skenario tersebut.
 #allow-table-break[#figure(
   caption: [Skenario Pengujian Fungsional],
   table(
-    columns: (0.8cm, 1fr, 1fr, 2cm),
+    columns: (0.8cm, 1fr, 1fr, 2.8cm),
     align: (center, left, left, left),
     table.header([*No*], [*Skenario*], [*Hasil yang Diharapkan*], [*Sumber*]),
     table.cell(colspan: 4)[*_Logout_ (F02)*],
