@@ -13,21 +13,8 @@
 #data.instansi.nama adalah laboratorium di bawah #data.institusi.departemen,
 #data.institusi.nama. Laboratorium ini menawarkan bidang keahlian yang menekankan kemampuan
 lulusan untuk membangun berbagai arsitektur jaringan sesuai standar teknologi terkini serta
-menerapkan keamanan jaringan. Bidang keahlian laboratorium meliputi:
+menerapkan keamanan jaringan.
 
-#[
-#set par(justify: false)
-- Sistem Operasi (_Operating System_);
-- Jaringan Komputer (_Computer Network_);
-- Pemrograman Jaringan (_Network Programming_);
-- Jaringan Nirkabel (_Wireless Network_);
-- Teknologi Antarjaringan (_Inter-Network Technology_);
-- Desain Keamanan Sistem dan Jaringan (_System and Network Security Design_);
-- Desain dan Audit Jaringan (_Network Design and Audit_);
-- Teknologi IoT (_IoT Technology_);
-- Topik Khusus Teknologi Jaringan dan Keamanan Siber Cerdas (_Special Topic Networking
-  Technology and Intelligent Cybersecurity_).
-]
 
 Salah satu kegiatan riset laboratorium adalah ADVISE DAST, yaitu penelitian dan pengembangan
 platform pengujian keamanan aplikasi web berbasis _Dynamic Application Security Testing_.
