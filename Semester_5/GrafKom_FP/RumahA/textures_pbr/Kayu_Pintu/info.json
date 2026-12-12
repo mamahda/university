@@ -1,0 +1,17 @@
+{
+  "kunci": "Kayu_Pintu",
+  "sumber": "Poly Haven: dark_wood",
+  "url": "https://polyhaven.com/a/dark_wood",
+  "lisensi": "CC0 1.0",
+  "lebar_m": 2.0,
+  "detail": false,
+  "putar": 90,
+  "resolusi": 1024,
+  "peta_asli": {
+    "warna": "dark_wood_diff_1k.jpg",
+    "normal": "dark_wood_nor_gl_1k.jpg",
+    "rough": "dark_wood_rough_1k.jpg",
+    "ao": "dark_wood_ao_1k.jpg",
+    "arm": null
+  }
+}

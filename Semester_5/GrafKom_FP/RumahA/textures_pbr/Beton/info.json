@@ -1,0 +1,17 @@
+{
+  "kunci": "Beton",
+  "sumber": "Poly Haven: gravel_embedded_concrete",
+  "url": "https://polyhaven.com/a/gravel_embedded_concrete",
+  "lisensi": "CC0 1.0",
+  "lebar_m": 2.0,
+  "detail": false,
+  "putar": 0,
+  "resolusi": 1024,
+  "peta_asli": {
+    "warna": "gravel_embedded_concrete_diff_1k.jpg",
+    "normal": "gravel_embedded_concrete_nor_gl_1k.jpg",
+    "rough": "gravel_embedded_concrete_rough_1k.jpg",
+    "ao": "gravel_embedded_concrete_ao_1k.jpg",
+    "arm": null
+  }
+}

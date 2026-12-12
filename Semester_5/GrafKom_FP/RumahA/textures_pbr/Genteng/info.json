@@ -1,0 +1,17 @@
+{
+  "kunci": "Genteng",
+  "sumber": "Poly Haven: grey_roof_01",
+  "url": "https://polyhaven.com/a/grey_roof_01",
+  "lisensi": "CC0 1.0",
+  "lebar_m": 4.0,
+  "detail": false,
+  "putar": 0,
+  "resolusi": 1024,
+  "peta_asli": {
+    "warna": "grey_roof_01_diff_1k.jpg",
+    "normal": "grey_roof_01_nor_gl_1k.jpg",
+    "rough": "grey_roof_01_rough_1k.jpg",
+    "ao": "grey_roof_01_ao_1k.jpg",
+    "arm": null
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "kunci": "Keramik20_Abu",
+  "sumber": "Poly Haven: interior_tiles",
+  "url": "https://polyhaven.com/a/interior_tiles",
+  "lisensi": "CC0 1.0",
+  "lebar_m": 1.8,
+  "detail": false,
+  "putar": 0,
+  "resolusi": 1024,
+  "peta_asli": {
+    "warna": "interior_tiles_diff_1k.jpg",
+    "normal": "interior_tiles_nor_gl_1k.jpg",
+    "rough": "interior_tiles_rough_1k.jpg",
+    "ao": "interior_tiles_ao_1k.jpg",
+    "arm": null
+  }
+}

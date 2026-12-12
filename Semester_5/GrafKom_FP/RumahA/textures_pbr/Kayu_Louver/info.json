@@ -1,0 +1,17 @@
+{
+  "kunci": "Kayu_Louver",
+  "sumber": "Poly Haven: oak_veneer_01",
+  "url": "https://polyhaven.com/a/oak_veneer_01",
+  "lisensi": "CC0 1.0",
+  "lebar_m": 1.8,
+  "detail": false,
+  "putar": 90,
+  "resolusi": 1024,
+  "peta_asli": {
+    "warna": "oak_veneer_01_diff_1k.jpg",
+    "normal": "oak_veneer_01_nor_gl_1k.jpg",
+    "rough": "oak_veneer_01_rough_1k.jpg",
+    "ao": "oak_veneer_01_ao_1k.jpg",
+    "arm": null
+  }
+}

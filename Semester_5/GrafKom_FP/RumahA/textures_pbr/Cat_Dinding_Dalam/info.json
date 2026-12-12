@@ -1,0 +1,17 @@
+{
+  "kunci": "Cat_Dinding_Dalam",
+  "sumber": "Poly Haven: beige_wall_001",
+  "url": "https://polyhaven.com/a/beige_wall_001",
+  "lisensi": "CC0 1.0",
+  "lebar_m": 3.0,
+  "detail": true,
+  "putar": 0,
+  "resolusi": 1024,
+  "peta_asli": {
+    "warna": "beige_wall_001_diff_1k.jpg",
+    "normal": "beige_wall_001_nor_gl_1k.jpg",
+    "rough": "beige_wall_001_rough_1k.jpg",
+    "ao": "beige_wall_001_ao_1k.jpg",
+    "arm": null
+  }
+}

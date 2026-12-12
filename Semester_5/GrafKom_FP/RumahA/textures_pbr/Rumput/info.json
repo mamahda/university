@@ -1,0 +1,17 @@
+{
+  "kunci": "Rumput",
+  "sumber": "Poly Haven: leafy_grass",
+  "url": "https://polyhaven.com/a/leafy_grass",
+  "lisensi": "CC0 1.0",
+  "lebar_m": 2.5,
+  "detail": false,
+  "putar": 0,
+  "resolusi": 1024,
+  "peta_asli": {
+    "warna": "leafy_grass_diff_1k.jpg",
+    "normal": "leafy_grass_nor_gl_1k.jpg",
+    "rough": "leafy_grass_rough_1k.jpg",
+    "ao": "leafy_grass_ao_1k.jpg",
+    "arm": null
+  }
+}

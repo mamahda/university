@@ -1,0 +1,16 @@
+{
+  "kunci": "Aspal",
+  "sumber": "Poly Haven: asphalt_02 (via BabylonJS/Assets)",
+  "url": "https://polyhaven.com/a/asphalt_02",
+  "lisensi": "CC0 1.0",
+  "lebar_m": 3.0,
+  "detail": false,
+  "resolusi": 1024,
+  "peta_asli": {
+    "warna": "asphalt_02_diff_1k.jpg",
+    "normal": null,
+    "rough": "asphalt_02_rough_1k.jpg",
+    "ao": null,
+    "arm": null
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "kunci": "Paving_Carport",
+  "sumber": "Poly Haven: patterned_paving_02",
+  "url": "https://polyhaven.com/a/patterned_paving_02",
+  "lisensi": "CC0 1.0",
+  "lebar_m": 1.8,
+  "detail": false,
+  "putar": 0,
+  "resolusi": 1024,
+  "peta_asli": {
+    "warna": "patterned_paving_02_diff_1k.jpg",
+    "normal": "patterned_paving_02_nor_gl_1k.jpg",
+    "rough": "patterned_paving_02_rough_1k.jpg",
+    "ao": "patterned_paving_02_ao_1k.jpg",
+    "arm": null
+  }
+}
